@@ -1630,6 +1630,228 @@
       .feedback-section { padding: 1.1rem 1rem 1.25rem; }
       .fb-field input, .fb-field select, .fb-field textarea { font-size: 16px !important; }
     }
+
+    /* =====================================================================
+       BULLETPROOF ANDROID CONTAINMENT & ANTI-OVERLAP RULES (<= 860px / 640px)
+       ===================================================================== */
+    /* Prevent CSS Grid blowout everywhere (safe on desktop & mobile) */
+    .hero-container > *,
+    .cal-grid-layout > *,
+    .suite-grid-2 > *,
+    .suite-grid-equal > *,
+    .controls-row > *,
+    .predictor-box > *,
+    .custom-eq-inputs > *,
+    .utils-grid > *,
+    .suite-kpi-grid > *,
+    .metric-row > *,
+    .fb-grid > *,
+    .ws-card,
+    .panel-card,
+    .feed-card,
+    .footer-card,
+    .suite-panel {
+      min-width: 0;
+      max-width: 100%;
+    }
+    .cite-code,
+    .ack-contact,
+    .ack-contact a,
+    .feed-title,
+    .feed-sub,
+    .tool-spot-title,
+    .tool-spot-desc,
+    .ws-title,
+    .ws-subtitle {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .tbl-scroll {
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .tbl-scroll .suite-tbl {
+      min-width: 100%;
+    }
+
+    @media (max-width: 860px) {
+      /* Fix navbar cleanly on single row without wrapping or overflowing */
+      .nav-inner {
+        flex-wrap: nowrap;
+        justify-content: space-between;
+        padding: 0.58rem 0.75rem;
+        gap: 0.4rem;
+      }
+      .nav-right {
+        min-width: 0;
+        flex-shrink: 1;
+      }
+      .nav-links {
+        gap: 0.12rem;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .nav-links::-webkit-scrollbar { display: none; }
+      .nav-link {
+        font-size: 0.79rem;
+        padding: 0.38rem 0.48rem;
+        white-space: nowrap;
+      }
+
+      /* Hero Main Screen Fixes */
+      .hero-left h1 {
+        font-size: clamp(1.68rem, 6.8vw, 2.2rem);
+        line-height: 1.15;
+        margin-bottom: 0.7rem;
+      }
+      .hero-subtitle {
+        font-size: 0.94rem;
+        line-height: 1.5;
+      }
+      .credits-pill {
+        width: 100%;
+        box-sizing: border-box;
+        font-size: 0.78rem;
+        padding: 0.6rem 0.85rem;
+      }
+      .hero-cta-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.55rem;
+      }
+      .hero-meta-note {
+        font-size: 0.78rem;
+        text-align: center;
+      }
+      .feed-header {
+        padding: 0.8rem 0.95rem;
+      }
+      .feed-sub {
+        white-space: normal;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      /* Inside UV-Vis & All Suite Tools Fixes */
+      .workspace-band {
+        padding: 1rem 0.7rem 2rem;
+      }
+      .workspace-container {
+        padding-left: 0;
+        padding-right: 0;
+      }
+      .ws-card, .panel-card {
+        padding: 0.9rem;
+        border-radius: 13px;
+        overflow: hidden;
+      }
+      /* Prevent vertical overlap inside UV-Vis Excel-style sheet rows! */
+      table.sheet {
+        table-layout: auto;
+        min-width: 100%;
+      }
+      table.sheet td {
+        height: auto !important;
+        padding: 0.15rem 0.25rem;
+      }
+      table.sheet td input {
+        height: 40px !important;
+        min-height: 40px !important;
+        padding: 0.35rem 0.45rem;
+        font-size: 16px !important;
+      }
+      /* Stack Equation + R2 card cleanly so they never collide */
+      .eq-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.6rem;
+        padding: 0.8rem 0.9rem;
+      }
+      .eq-right {
+        padding-left: 0;
+        border-left: none;
+        border-top: 1px solid var(--slate-200);
+        padding-top: 0.55rem;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .eq-formula {
+        font-size: 0.95rem;
+        word-break: break-word;
+      }
+      /* Cleanly wrap chart toggles & export buttons */
+      .chart-controls, .card-title-row, .cite-top {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+      }
+      .chart-box, .suite-chart-box {
+        height: 270px;
+        max-width: 100%;
+      }
+      .ternary-wrap {
+        padding: 0.4rem;
+      }
+      .ternary-wrap canvas {
+        width: 100% !important;
+        height: auto !important;
+      }
+      /* Compact suite table cells on Android */
+      .suite-tbl th, .suite-tbl td {
+        padding: 0.36rem 0.35rem;
+        font-size: 0.78rem;
+      }
+      .suite-tbl input, .suite-tbl select {
+        min-width: 58px;
+        padding: 0.32rem 0.38rem;
+      }
+      /* Footer stacking on Android */
+      .footer-band {
+        padding: 1.25rem 0.7rem 2.2rem;
+      }
+      .cite-section, .ack-section, .feedback-section {
+        padding: 1rem 0.9rem;
+      }
+      .ack-contact {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.45rem;
+      }
+      .fb-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .fb-actions > div {
+        width: 100%;
+        display: flex;
+      }
+      .fb-actions button {
+        flex: 1 1 50%;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .brand-lockup-img {
+        height: 25px;
+        max-width: 124px;
+      }
+      .nav-link {
+        font-size: 0.74rem;
+        padding: 0.34rem 0.38rem;
+      }
+      .hero-left h1 {
+        font-size: 1.55rem;
+      }
+      .suite-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
   </style>
 </head>
 <body>
@@ -2127,7 +2349,7 @@
 
                 <div class="sec-bar"><h3>Point-by-Point Residual &amp; Linearity Check</h3></div>
                 <div class="data-table-wrap">
-                  <table class="data-table">
+                  <div class="tbl-scroll"><table class="data-table">
                     <thead>
                       <tr>
                         <th id="thLinConc">Concentration (µg/mL)</th>
@@ -2140,7 +2362,7 @@
                       </tr>
                     </thead>
                     <tbody id="residualTbody"></tbody>
-                  </table>
+                  </table></div>
                 </div>
               </div>
             </div>
@@ -2196,7 +2418,7 @@
               </div>
               <div id="unkResultsWrap" style="display:none;">
                 <div class="data-table-wrap">
-                  <table class="data-table">
+                  <div class="tbl-scroll"><table class="data-table">
                     <thead>
                       <tr>
                         <th>Sample ID</th>
@@ -2208,7 +2430,7 @@
                       </tr>
                     </thead>
                     <tbody id="unkResultsTbody"></tbody>
-                  </table>
+                  </table></div>
                 </div>
 
                 <div class="metric-row">
@@ -3269,8 +3491,9 @@
             if (!chartArea) return;
 
             ctx.save();
-            ctx.font = "bold 12px Arial, Inter, sans-serif";
-            const padX = 10, padY = 8, lineH = 17;
+            const compact = chartArea.width < 340;
+            ctx.font = compact ? "bold 9.5px Arial, Inter, sans-serif" : "bold 12px Arial, Inter, sans-serif";
+            const padX = compact ? 6 : 10, padY = compact ? 5 : 8, lineH = compact ? 13 : 17;
             const maxW = Math.max(...cfg.lines.map((l) => ctx.measureText(l).width));
             const boxW = maxW + padX * 2;
             const boxH = cfg.lines.length * lineH + padY * 2 - 3;
@@ -3303,8 +3526,9 @@
             if (!items.length) return;
 
             ctx.save();
-            ctx.font = "bold 11.5px Arial, Inter, sans-serif";
-            const glyphW = 24, gap = 8, rowH = 18;
+            const compact = chartArea.width < 340;
+            ctx.font = compact ? "bold 9.5px Arial, Inter, sans-serif" : "bold 11.5px Arial, Inter, sans-serif";
+            const glyphW = compact ? 18 : 24, gap = compact ? 6 : 8, rowH = compact ? 14 : 18;
             const maxLabelW = Math.max(...items.map((ds) => ctx.measureText(ds.label).width));
             const totalW = glyphW + gap + maxLabelW;
             const totalH = items.length * rowH;
