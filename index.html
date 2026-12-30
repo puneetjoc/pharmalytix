@@ -1852,6 +1852,77 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
+
+    /* Fix .feed-item vertical flex-shrink clipping on ALL screens (critical on Android!) */
+    .feed-item {
+      flex: 0 0 auto;
+      flex-shrink: 0;
+      height: auto;
+    }
+
+    /* Compact, crisp tool boxes & feed items on Android (<= 640px) */
+    @media (max-width: 640px) {
+      .feed-list {
+        max-height: 310px;
+      }
+      .feed-item {
+        padding: 0.72rem 0.88rem;
+        gap: 0.68rem;
+        align-items: center;
+      }
+      .feed-icon {
+        width: 34px;
+        height: 34px;
+        font-size: 0.95rem;
+        border-radius: 9px;
+      }
+      .feed-title {
+        font-size: 0.84rem;
+        line-height: 1.3;
+        margin-bottom: 0.14rem;
+      }
+      .feed-sub {
+        font-size: 0.74rem;
+        line-height: 1.35;
+        display: block;
+        -webkit-line-clamp: unset;
+        overflow: visible;
+      }
+
+      /* Make Core Analytical Tools cards compact & easy to scan on Android */
+      .utils-grid {
+        gap: 0.65rem;
+      }
+      .tool-spot-card {
+        padding: 0.82rem 0.95rem;
+        border-radius: 13px;
+        gap: 0.45rem;
+        min-height: 0;
+      }
+      .tool-spot-top {
+        margin-bottom: 0.35rem;
+      }
+      .tool-spot-icon {
+        width: 34px;
+        height: 34px;
+        font-size: 0.95rem;
+        border-radius: 9px;
+      }
+      .tool-spot-title {
+        font-size: 0.93rem;
+        line-height: 1.25;
+        margin-bottom: 0.22rem;
+      }
+      .tool-spot-desc {
+        font-size: 0.78rem;
+        line-height: 1.4;
+        margin-bottom: 0.35rem;
+      }
+      .tool-spot-cta {
+        font-size: 0.8rem;
+        padding-top: 0.1rem;
+      }
+    }
   </style>
 </head>
 <body>
