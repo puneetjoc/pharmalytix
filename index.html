@@ -1,0 +1,2310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PHARMADESK — Precision Analytics for Pharmaceutical Research</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    :root {
+      --navy: #0F2137;
+      --navy-deep: #0B2C52;
+      --royal: #1D63ED;
+      --royal-hover: #1551C9;
+      --royal-soft: #EFF6FF;
+      --teal: #0D9488;
+      --teal-soft: #F0FDFA;
+      --ice: #F3F7FC;
+      --slate-900: #0F172A;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748B;
+      --slate-300: #CBD5E1;
+      --slate-200: #E2E8F0;
+      --slate-100: #F1F5F9;
+      --slate-50: #F8FAFC;
+      --green-bg: #ECFDF5;
+      --green-fg: #047857;
+      --green-bd: #A7F3D0;
+      --amber-bg: #FFFBEB;
+      --amber-fg: #B45309;
+      --amber-bd: #FDE68A;
+      --red-bg: #FEF2F2;
+      --red-fg: #B91C1C;
+      --red-bd: #FECACA;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: #FFFFFF;
+      color: var(--navy);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 1. Clean Top Navigation Bar (White #FFFFFF) */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--slate-200);
+    }
+
+    .nav-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0.78rem 1.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.62rem;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: none;
+    }
+
+    .brand-logo-wrap {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-logo-svg, .brand-logo-img {
+      width: 36px;
+      height: 36px;
+      display: block;
+      object-fit: contain;
+      border-radius: 9px;
+    }
+
+    .brand-wordmark {
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: var(--navy);
+      text-transform: uppercase;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 1.35rem;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    .nav-link {
+      appearance: none;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 0.35rem 0.1rem;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--slate-600);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-link:hover { color: var(--navy); }
+
+    .nav-link.active {
+      color: var(--royal);
+      border-bottom-color: var(--royal);
+    }
+
+    .btn-pill {
+      appearance: none;
+      border: none;
+      background: var(--royal);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 0.54rem 1.18rem;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(29, 99, 237, 0.22);
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-pill:hover {
+      background: var(--royal-hover);
+      transform: translateY(-1px);
+    }
+
+    /* Views */
+    .view-panel { display: none; }
+    .view-panel.active { display: block; }
+
+    /* 2. Split-Hero Home Section (Ice-Blue Gradient #F3F7FC -> #FFFFFF) */
+    .hero-band {
+      background: linear-gradient(180deg, #F3F7FC 0%, #F8FBFF 62%, #FFFFFF 100%);
+      border-bottom: 1px solid var(--slate-100);
+      padding: 2.5rem 1.35rem 2.75rem 1.35rem;
+    }
+
+    .hero-container {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.48fr 1fr;
+      gap: 2.4rem;
+      align-items: start;
+    }
+
+    .hero-left h1 {
+      font-size: clamp(2.2rem, 4vw, 3.2rem);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      color: var(--navy);
+      margin-bottom: 0.9rem;
+    }
+
+    .hero-subtitle {
+      font-size: 1.04rem;
+      color: var(--slate-600);
+      line-height: 1.6;
+      max-width: 580px;
+      margin-bottom: 0.85rem;
+    }
+
+    .credits-pill {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.28rem 0.45rem;
+      background: #FFFFFF;
+      border: 1px solid var(--slate-200);
+      border-radius: 999px;
+      padding: 0.34rem 0.9rem;
+      font-size: 0.78rem;
+      color: var(--slate-600);
+      margin-bottom: 1.35rem;
+      box-shadow: 0 2px 8px rgba(15, 33, 55, 0.04);
+    }
+
+    .credits-pill strong { color: var(--navy); }
+    .credits-dot { color: var(--teal); font-weight: 800; }
+
+    /* Quick Search / Tool Launcher Pill Bar */
+    .launcher-bar {
+      background: #FFFFFF;
+      border: 1px solid var(--slate-200);
+      border-radius: 999px;
+      padding: 0.38rem 0.4rem 0.38rem 1.05rem;
+      box-shadow: 0 8px 24px rgba(15, 33, 55, 0.06);
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      max-width: 600px;
+      margin-bottom: 1.05rem;
+    }
+
+    .launcher-bar select {
+      flex: 1 1 auto;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--navy);
+      padding: 0.45rem 0.25rem;
+      cursor: pointer;
+    }
+
+    .launcher-btn {
+      appearance: none;
+      border: none;
+      background: var(--royal);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.62rem 1.3rem;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease;
+    }
+
+    .launcher-btn:hover { background: var(--royal-hover); }
+
+    /* Category Filter Pills */
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.65rem;
+    }
+
+    .cat-pill {
+      appearance: none;
+      background: #FFFFFF;
+      border: 1px solid var(--slate-200);
+      border-radius: 999px;
+      padding: 0.4rem 0.85rem;
+      font-family: inherit;
+      font-size: 0.81rem;
+      font-weight: 600;
+      color: var(--slate-700);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      box-shadow: 0 2px 6px rgba(15, 33, 55, 0.03);
+      transition: all 0.14s ease;
+    }
+
+    .cat-pill:hover {
+      border-color: var(--royal);
+      color: var(--royal);
+      background: var(--royal-soft);
+      transform: translateY(-1px);
+    }
+
+    /* Bottom Quick Utilities Mini-Row */
+    .utils-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--slate-500);
+      margin-bottom: 0.6rem;
+    }
+
+    .utils-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+    }
+
+    .util-card {
+      appearance: none;
+      text-align: left;
+      background: #FFFFFF;
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      padding: 0.75rem 0.85rem;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+    }
+
+    .util-card:hover {
+      border-color: var(--royal);
+      box-shadow: 0 6px 16px rgba(15, 33, 55, 0.06);
+      transform: translateY(-1px);
+    }
+
+    .util-top {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 0.22rem;
+    }
+
+    .util-desc {
+      font-size: 0.75rem;
+      color: var(--slate-500);
+      line-height: 1.38;
+    }
+
+    /* Right Column Floating White "Workbench Modules" Feed Card */
+    .feed-card {
+      background: #FFFFFF;
+      border: 1px solid var(--slate-200);
+      border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(15, 33, 55, 0.08);
+      overflow: hidden;
+    }
+
+    .feed-header {
+      padding: 0.95rem 1.2rem;
+      border-bottom: 1px solid var(--slate-100);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .live-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .live-dot::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #10B981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+    }
+
+    .feed-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .feed-item {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      background: #FFFFFF;
+      border: none;
+      border-bottom: 1px solid var(--slate-100);
+      padding: 0.82rem 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.14s ease;
+    }
+
+    .feed-item:last-child { border-bottom: none; }
+    .feed-item:hover { background: var(--ice); }
+
+    .feed-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      flex-shrink: 0;
+    }
+
+    .fi-blue { background: #EFF6FF; color: var(--royal); }
+    .fi-teal { background: #F0FDFA; color: var(--teal); }
+    .fi-indigo { background: #EEF2FF; color: #4F46E5; }
+    .fi-slate { background: var(--slate-100); color: var(--slate-500); }
+
+    .feed-meta { min-width: 0; flex: 1 1 auto; }
+
+    .feed-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.28;
+    }
+
+    .feed-sub {
+      font-size: 0.77rem;
+      color: var(--slate-500);
+      margin-top: 0.1rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.2rem 0.56rem;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .tag-live { background: var(--green-bg); color: var(--green-fg); border: 1px solid var(--green-bd); }
+    .tag-soon { background: var(--slate-100); color: var(--slate-500); border: 1px solid var(--slate-200); }
+
+    .feed-footer {
+      padding: 0.85rem 1.2rem;
+      background: var(--slate-50);
+      border-top: 1px solid var(--slate-100);
+      text-align: center;
+    }
+
+    .feed-cta {
+      appearance: none;
+      background: transparent;
+      border: none;
+      color: var(--royal);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .feed-cta:hover { text-decoration: underline; }
+
+    /* 3. Interactive UV-Vis Calibrator Workspace (Crisp White & #F3F7FC) */
+    .workspace-band {
+      background: var(--ice);
+      padding: 1.65rem 1.35rem 2.2rem 1.35rem;
+      border-bottom: 1px solid var(--slate-200);
+    }
+
+    .workspace-container {
+      max-width: 1220px;
+      margin: 0 auto;
+    }
+
+    .ws-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .ws-title-group h2 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+    }
+
+    .ws-title-group p {
+      font-size: 0.86rem;
+      color: var(--slate-600);
+    }
+
+    .surface-card {
+      background: #FFFFFF;
+      border: 1px solid var(--slate-200);
+      border-radius: 14px;
+      padding: 1.1rem 1.2rem;
+      box-shadow: 0 4px 16px rgba(15, 33, 55, 0.04);
+      margin-bottom: 1rem;
+    }
+
+    .controls-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr auto;
+      gap: 0.8rem;
+      align-items: end;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--slate-600);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.3rem;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      padding: 0.52rem 0.72rem;
+      border: 1px solid var(--slate-300);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--navy);
+      background: #FFFFFF;
+      outline: none;
+    }
+
+    .field input:focus, .field select:focus {
+      border-color: var(--royal);
+      box-shadow: 0 0 0 3px rgba(29, 99, 237, 0.14);
+    }
+
+    /* Sub-Tabs */
+    .sub-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .sub-tab {
+      appearance: none;
+      border: 1px solid var(--slate-200);
+      background: #FFFFFF;
+      color: var(--slate-600);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 0.48rem 1rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .sub-tab:hover { border-color: var(--royal); color: var(--royal); }
+
+    .sub-tab.active {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-color: var(--navy);
+    }
+
+    .sub-panel { display: none; }
+    .sub-panel.active { display: block; }
+
+    .cal-grid-layout {
+      display: grid;
+      grid-template-columns: 0.92fr 1.28fr;
+      gap: 1.2rem;
+      align-items: start;
+    }
+
+    .sec-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .sec-bar h3 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 0.54rem 0.98rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      border: 1px solid transparent;
+      transition: all 0.14s ease;
+    }
+
+    .btn-royal { background: var(--royal); color: #FFFFFF; border-color: var(--royal); }
+    .btn-royal:hover { background: var(--royal-hover); border-color: var(--royal-hover); }
+    .btn-navy { background: var(--navy); color: #FFFFFF; border-color: var(--navy); }
+    .btn-navy:hover { background: var(--teal); border-color: var(--teal); }
+    .btn-outline { background: #FFFFFF; color: var(--navy); border-color: var(--slate-300); }
+    .btn-outline:hover { border-color: var(--royal); color: var(--royal); background: var(--royal-soft); }
+    .btn-sm { font-size: 0.77rem; padding: 0.34rem 0.7rem; }
+
+    /* Excel-Style Grid */
+    .sheet-wrap {
+      border: 1px solid var(--slate-300);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #FFFFFF;
+    }
+
+    table.sheet {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    table.sheet thead th {
+      background: var(--navy);
+      color: #FFFFFF;
+      font-size: 0.79rem;
+      font-weight: 700;
+      padding: 0.56rem 0.6rem;
+      text-align: right;
+      border-right: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    table.sheet thead th.col-left { text-align: left; }
+    table.sheet thead th.col-idx { width: 34px; text-align: center; color: #CBD5E1; font-size: 0.72rem; }
+    table.sheet thead th:last-child { border-right: none; }
+    table.sheet tbody tr:nth-child(even) { background: var(--slate-50); }
+
+    table.sheet tbody td {
+      border-top: 1px solid var(--slate-200);
+      border-right: 1px solid var(--slate-200);
+      padding: 0;
+      height: 33px;
+    }
+
+    table.sheet tbody td:last-child { border-right: none; }
+
+    table.sheet tbody td.row-idx {
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--slate-500);
+      background: var(--slate-100);
+      user-select: none;
+    }
+
+    table.sheet input.cell-input {
+      width: 100%;
+      height: 33px;
+      border: 2px solid transparent;
+      outline: none;
+      background: transparent;
+      padding: 0.25rem 0.6rem;
+      font-size: 0.86rem;
+      font-family: inherit;
+      color: var(--navy);
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.sheet input.cell-input.num { text-align: right; }
+
+    table.sheet input.cell-input:focus {
+      border-color: var(--royal);
+      background: var(--royal-soft);
+    }
+
+    .sheet-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.44rem 0.68rem;
+      background: var(--slate-50);
+      border-top: 1px solid var(--slate-200);
+      font-size: 0.74rem;
+      color: var(--slate-500);
+    }
+
+    /* Regression Summary Card */
+    .eq-card {
+      background: var(--ice);
+      border: 1px solid var(--slate-200);
+      border-left: 4px solid var(--royal);
+      border-radius: 10px;
+      padding: 0.88rem 1.05rem;
+      margin-bottom: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .eq-left { min-width: 0; flex: 1 1 auto; }
+    .eq-right { flex-shrink: 0; text-align: right; padding-left: 0.95rem; border-left: 1px solid var(--slate-300); }
+    .eq-label { font-size: 0.71rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--slate-500); font-weight: 700; margin-bottom: 0.16rem; }
+    .eq-formula { font-size: clamp(0.95rem, 2.4vw, 1.22rem); font-weight: 800; color: var(--navy); font-family: "Courier New", Consolas, monospace; }
+    .eq-r2 { font-size: clamp(1.15rem, 3vw, 1.55rem); font-weight: 800; color: var(--royal); font-variant-numeric: tabular-nums; line-height: 1.15; }
+    .eq-substats { margin-top: 0.35rem; font-size: 0.78rem; color: var(--slate-600); display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; }
+
+    .badge { display: inline-block; padding: 0.22rem 0.65rem; border-radius: 999px; font-size: 0.74rem; font-weight: 700; white-space: nowrap; }
+    .badge-green { background: var(--green-bg); color: var(--green-fg); border: 1px solid var(--green-bd); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber-fg); border: 1px solid var(--amber-bd); }
+    .badge-red { background: var(--red-bg); color: var(--red-fg); border: 1px solid var(--red-bd); }
+
+    /* Chart Card */
+    .chart-box {
+      position: relative;
+      height: 360px;
+      width: 100%;
+    }
+
+    .chart-opts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      margin-top: 0.6rem;
+      font-size: 0.82rem;
+      color: var(--slate-600);
+    }
+
+    .chart-opts label { display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; font-weight: 500; }
+
+    .export-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-top: 0.85rem;
+    }
+
+    /* Data Tables & Metrics */
+    .data-table-wrap { overflow-x: auto; border: 1px solid var(--slate-200); border-radius: 10px; margin-bottom: 0.9rem; }
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    table.data-table th { background: var(--navy); color: #FFFFFF; padding: 0.56rem 0.68rem; text-align: left; font-weight: 700; white-space: nowrap; }
+    table.data-table td { padding: 0.5rem 0.68rem; border-top: 1px solid var(--slate-200); font-variant-numeric: tabular-nums; }
+    table.data-table tbody tr:nth-child(even) { background: var(--slate-50); }
+    td.highlight-conc { background: var(--green-bg) !important; color: var(--green-fg); font-weight: 700; border-left: 3px solid var(--green-fg); }
+
+    .metric-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin: 0.85rem 0; }
+    .metric-card { background: var(--ice); border: 1px solid var(--slate-200); border-top: 3px solid var(--royal); border-radius: 10px; padding: 0.7rem 0.9rem; }
+    .metric-card .m-lbl { font-size: 0.73rem; font-weight: 700; color: var(--slate-500); text-transform: uppercase; letter-spacing: 0.04em; }
+    .metric-card .m-val { font-size: 1.24rem; font-weight: 800; color: var(--navy); margin-top: 0.14rem; font-variant-numeric: tabular-nums; }
+
+    .predictor-box {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 1rem;
+      align-items: center;
+      background: var(--ice);
+      border: 1px solid var(--slate-200);
+      border-left: 4px solid var(--teal);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .pred-output { background: #FFFFFF; border: 1px solid var(--slate-200); border-radius: 8px; padding: 0.72rem 0.95rem; font-size: 0.94rem; color: var(--navy); }
+
+    .toggle-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background: var(--ice);
+      border: 1px solid var(--slate-200);
+      border-radius: 10px;
+      padding: 0.68rem 0.95rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .switch-label { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; font-weight: 700; color: var(--navy); cursor: pointer; }
+
+    .custom-eq-inputs {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+      background: var(--teal-soft);
+      border: 1px solid #99F6E4;
+      border-radius: 10px;
+      padding: 0.8rem 0.95rem;
+    }
+
+    .custom-eq-inputs.open { display: grid; }
+
+    .empty-msg {
+      background: var(--slate-50);
+      border: 1px dashed var(--slate-300);
+      border-radius: 10px;
+      padding: 1.1rem;
+      text-align: center;
+      color: var(--slate-500);
+      font-size: 0.88rem;
+    }
+
+    /* 4. Clean White Footer: APA 7th Citation & Acknowledgements */
+    .footer-band {
+      background: #FFFFFF;
+      padding: 2rem 1.35rem 2.6rem 1.35rem;
+    }
+
+    .footer-container {
+      max-width: 1220px;
+      margin: 0 auto;
+    }
+
+    .footer-card {
+      background: #FFFFFF;
+      border: 1px solid var(--slate-200);
+      border-radius: 16px;
+      box-shadow: 0 6px 24px rgba(15, 33, 55, 0.05);
+      overflow: hidden;
+    }
+
+    .cite-section {
+      padding: 1.15rem 1.35rem;
+      border-bottom: 1px solid var(--slate-200);
+      background: #FFFFFF;
+    }
+
+    .cite-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .cite-top h4 {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .cite-code {
+      background: var(--ice);
+      border: 1px solid var(--slate-200);
+      border-radius: 8px;
+      padding: 0.72rem 0.95rem;
+      font-family: "Courier New", Consolas, monospace;
+      font-size: 0.81rem;
+      color: var(--slate-900);
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    .ack-section {
+      padding: 1.1rem 1.35rem;
+      background: var(--slate-50);
+    }
+
+    .ack-section h4 {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 0.25rem;
+    }
+
+    .ack-section p {
+      font-size: 0.84rem;
+      color: var(--slate-600);
+      line-height: 1.52;
+      margin-bottom: 0.65rem;
+    }
+
+    .ack-contact {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem 1.15rem;
+      padding-top: 0.58rem;
+      border-top: 1px dashed var(--slate-300);
+      font-size: 0.82rem;
+      color: var(--navy);
+    }
+
+    .ack-contact a {
+      color: var(--royal);
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.34rem;
+    }
+
+    .ack-contact a:hover { text-decoration: underline; }
+
+    .copyright-line {
+      text-align: center;
+      margin-top: 1.1rem;
+      font-size: 0.78rem;
+      color: var(--slate-500);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: var(--navy);
+      color: #FFFFFF;
+      border-left: 4px solid var(--teal);
+      padding: 0.68rem 1.05rem;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 10px 24px rgba(15, 33, 55, 0.24);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      z-index: 9999;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Responsive Mobile / Android (<= 860px) */
+    @media (max-width: 860px) {
+      .nav-inner { padding: 0.65rem 0.9rem; flex-wrap: wrap; }
+      .nav-right { gap: 0.75rem; flex-wrap: wrap; }
+      .nav-links { gap: 0.75rem; overflow-x: auto; }
+      .nav-link { font-size: 0.82rem; }
+      .btn-pill { font-size: 0.8rem; padding: 0.45rem 0.92rem; }
+
+      .hero-band { padding: 1.5rem 0.9rem 1.8rem 0.9rem; }
+      .hero-container { grid-template-columns: 1fr; gap: 1.5rem; }
+      .launcher-bar { border-radius: 14px; flex-direction: column; align-items: stretch; padding: 0.55rem; }
+      .launcher-btn { width: 100%; }
+
+      .utils-grid,
+      .controls-row,
+      .cal-grid-layout,
+      .export-row,
+      .metric-row,
+      .predictor-box,
+      .custom-eq-inputs {
+        grid-template-columns: 1fr;
+      }
+
+      .workspace-band { padding: 1.15rem 0.85rem 1.6rem 0.85rem; }
+      .footer-band { padding: 1.35rem 0.85rem 2.2rem 0.85rem; }
+      .chart-box { height: 290px; }
+      .eq-card { padding: 0.72rem 0.85rem; }
+      .eq-right { padding-left: 0.7rem; }
+
+      table.sheet thead th {
+        font-size: 0.73rem;
+        padding: 0.45rem 0.35rem;
+        white-space: normal;
+        word-break: break-word;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 1. CLEAN TOP NAVIGATION BAR (#FFFFFF) -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <button type="button" class="brand" id="btnBrandHome" aria-label="PharmaDesk Home">
+        <span class="brand-logo-wrap" id="logoContainer">
+          <svg class="brand-logo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" aria-hidden="true">
+            <rect x="4" y="4" width="88" height="88" rx="20" fill="#EFF6FF" stroke="#1D63ED" stroke-width="3"/>
+            <path d="M38 19 H58 M41 19 V35 L23 69 C20.6 73.4 23.8 78 28.8 78 H67.2 C72.2 78 75.4 73.4 73 69 L55 35 V19"
+                  fill="#FFFFFF" stroke="#0F2137" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M30 58 L66 58 L71.5 68.5 C73.2 72 70.8 75.5 67 75.5 H29 C25.2 75.5 22.8 72 24.5 68.5 Z"
+                  fill="#0D9488" opacity="0.22"/>
+            <line x1="31" y1="68" x2="64" y2="48" stroke="#1D63ED" stroke-width="3.2" stroke-linecap="round"/>
+            <circle cx="35" cy="65.5" r="3.8" fill="#0D9488" stroke="#FFFFFF" stroke-width="1.5"/>
+            <circle cx="48" cy="57.7" r="3.8" fill="#0D9488" stroke="#FFFFFF" stroke-width="1.5"/>
+            <circle cx="61" cy="49.8" r="3.8" fill="#0D9488" stroke="#FFFFFF" stroke-width="1.5"/>
+          </svg>
+        </span>
+        <span class="brand-wordmark">PHARMADESK</span>
+      </button>
+
+      <div class="nav-right">
+        <nav class="nav-links" aria-label="Primary Navigation">
+          <button type="button" class="nav-link active" data-nav="home">Home</button>
+          <button type="button" class="nav-link" data-nav="uv">UV-Vis Calibrator</button>
+          <button type="button" class="nav-link" data-nav="kinetics">Release Kinetics</button>
+          <button type="button" class="nav-link" data-nav="phase">Phase Diagram</button>
+        </nav>
+        <button type="button" class="btn-pill" id="btnNavLaunch">Launch UV Tool</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. SPLIT-HERO HOME SECTION (#F3F7FC -> #FFFFFF) -->
+  <main>
+    <section id="view-home" class="view-panel active">
+      <div class="hero-band">
+        <div class="hero-container">
+          <!-- Left Column (60%) -->
+          <div class="hero-left">
+            <h1>Precision analytics for pharmaceutical research.</h1>
+            <p class="hero-subtitle">
+              Quantitative UV-Vis calibration, drug release kinetics, and formulation phase modeling—built for researchers and students.
+            </p>
+            <div class="credits-pill">
+              <span><strong>Developed by:</strong> Puneet Joshi</span>
+              <span class="credits-dot">·</span>
+              <span><strong>Guide:</strong> Dr. Rajeshwar Kamal Kant Arya</span>
+              <span class="credits-dot">·</span>
+              <span><strong>Co-Author:</strong> Saksham Verma</span>
+            </div>
+
+            <!-- Quick Search / Tool Launcher Pill Bar -->
+            <div class="launcher-bar">
+              <select id="quickToolSelect" aria-label="Select a PharmaDesk calculator">
+                <option value="uv-calib">📈 UV-Vis Spectrophotometry Calibrator (Live)</option>
+                <option value="uv-unknowns">🧪 Unknown Sample Concentration Finder (Live)</option>
+                <option value="uv-linearity">🔍 Next-Step Absorbance &amp; Linearity Check (Live)</option>
+                <option value="planned-kinetics">⏱️ Korsmeyer–Peppas &amp; Release Kinetics (Coming Soon)</option>
+                <option value="planned-phase">🔺 Pseudo-Ternary Phase Diagram (Coming Soon)</option>
+              </select>
+              <button type="button" class="launcher-btn" id="btnQuickLaunch">Open Tool →</button>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div class="pill-row">
+              <button type="button" class="cat-pill" data-jump="uv-calib">📈 UV-Vis Calibration</button>
+              <button type="button" class="cat-pill" data-jump="uv-unknowns">🧪 Unknown Concentration</button>
+              <button type="button" class="cat-pill" data-jump="planned-kinetics">⏱️ Korsmeyer–Peppas</button>
+              <button type="button" class="cat-pill" data-jump="planned-phase">🔺 Ternary Phase</button>
+              <button type="button" class="cat-pill" data-jump="pdf-export">📄 A4 PDF Reports</button>
+            </div>
+
+            <!-- Quick Utilities Mini-Row -->
+            <div class="utils-label">Quick Utilities</div>
+            <div class="utils-grid">
+              <button type="button" class="util-card" data-jump="uv-calib">
+                <div class="util-top"><span>📊</span><span>300 DPI Prism Plotter</span></div>
+                <div class="util-desc">Publication-ready black-axis curves with 95% CI bands.</div>
+              </button>
+              <button type="button" class="util-card" data-jump="uv-linearity">
+                <div class="util-top"><span>🎯</span><span>Linearity &amp; Residual Check</span></div>
+                <div class="util-desc">Point-by-point σ deviation flags and next-step prediction.</div>
+              </button>
+              <button type="button" class="util-card" data-jump="cite-scroll">
+                <div class="util-top"><span>📚</span><span>APA 7th Citation Generator</span></div>
+                <div class="util-desc">One-click formatted software citation for manuscripts.</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Column (40%) — Floating White Workbench Modules Feed Card -->
+          <aside class="feed-card" aria-label="Available PharmaDesk Modules">
+            <div class="feed-header">
+              <span class="live-dot">Available on PharmaDesk</span>
+              <span style="font-size:0.74rem; color:#64748B; font-weight:600;">3 Live · 2 Soon</span>
+            </div>
+            <div class="feed-list">
+              <button type="button" class="feed-item" data-jump="uv-calib">
+                <span class="feed-icon fi-blue">📈</span>
+                <span class="feed-meta">
+                  <div class="feed-title">UV-Vis Spectrophotometry Calibrator</div>
+                  <div class="feed-sub">Linear regression (y = mx + c), R² &amp; Prism plots</div>
+                </span>
+                <span class="status-tag tag-live">Live</span>
+              </button>
+
+              <button type="button" class="feed-item" data-jump="uv-unknowns">
+                <span class="feed-icon fi-teal">🧪</span>
+                <span class="feed-meta">
+                  <div class="feed-title">Unknown Sample Concentration Finder</div>
+                  <div class="feed-sub">Dilution factor, Mean, SD &amp; % RSD</div>
+                </span>
+                <span class="status-tag tag-live">Live</span>
+              </button>
+
+              <button type="button" class="feed-item" data-jump="uv-linearity">
+                <span class="feed-icon fi-indigo">🔍</span>
+                <span class="feed-meta">
+                  <div class="feed-title">Next-Step Absorbance &amp; Linearity Check</div>
+                  <div class="feed-sub">Residual outlier flags &amp; prediction</div>
+                </span>
+                <span class="status-tag tag-live">Live</span>
+              </button>
+
+              <button type="button" class="feed-item" data-jump="planned-kinetics">
+                <span class="feed-icon fi-slate">⏱️</span>
+                <span class="feed-meta">
+                  <div class="feed-title">Korsmeyer–Peppas &amp; Release Kinetics</div>
+                  <div class="feed-sub">Zero/First-order, Higuchi &amp; n-value mechanism</div>
+                </span>
+                <span class="status-tag tag-soon">Soon</span>
+              </button>
+
+              <button type="button" class="feed-item" data-jump="planned-phase">
+                <span class="feed-icon fi-slate">🔺</span>
+                <span class="feed-meta">
+                  <div class="feed-title">Pseudo-Ternary Phase Diagram</div>
+                  <div class="feed-sub">Oil–Smix–Water nanoemulsion region mapping</div>
+                </span>
+                <span class="status-tag tag-soon">Soon</span>
+              </button>
+            </div>
+            <div class="feed-footer">
+              <button type="button" class="feed-cta" data-jump="uv-calib">Open UV-Vis Calibrator →</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. INTERACTIVE UV-VIS CALIBRATOR VIEW (Clean White Card Layout on #F3F7FC) -->
+    <section id="view-uv" class="view-panel">
+      <div class="workspace-band">
+        <div class="workspace-container">
+          <div class="ws-header">
+            <div class="ws-title-group">
+              <h2>UV-Vis Spectrophotometry Calibrator</h2>
+              <p>Instant client-side linear regression, GraphPad Prism-style plots, residual checks, and unknown sample analysis.</p>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="btnBackHome">← Back to Overview</button>
+          </div>
+
+          <!-- Controls Card -->
+          <div class="surface-card">
+            <div class="controls-row">
+              <div class="field">
+                <label for="analyteName">Analyte / Drug Name</label>
+                <input type="text" id="analyteName" value="Paracetamol" placeholder="Enter drug or analyte name (e.g., Paracetamol)" />
+              </div>
+              <div class="field">
+                <label for="concUnit">Conc. Unit</label>
+                <select id="concUnit">
+                  <option value="µg/mL" selected>µg/mL</option>
+                  <option value="ng/mL">ng/mL</option>
+                  <option value="mg/mL">mg/mL</option>
+                  <option value="mM">mM</option>
+                  <option value="µM">µM</option>
+                  <option value="% w/v">% w/v</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="wavelengthNm">Wavelength λmax (nm)</label>
+                <input type="number" id="wavelengthNm" value="272.0" min="190" max="1100" step="0.5" />
+              </div>
+              <div>
+                <button type="button" class="btn btn-outline" id="btnClearCalib">Clear Table</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-Tabs -->
+          <div class="sub-tabs">
+            <button type="button" class="sub-tab active" data-sub="calib">📈 Calibration Curve</button>
+            <button type="button" class="sub-tab" data-sub="linearity">🔍 Linearity &amp; Predictor</button>
+            <button type="button" class="sub-tab" data-sub="unknowns">🧪 Unknown Calculator</button>
+          </div>
+
+          <!-- SUB-TAB 1: CALIBRATION CURVE -->
+          <div id="sub-calib" class="sub-panel active">
+            <div class="cal-grid-layout">
+              <div class="surface-card">
+                <div class="sec-bar">
+                  <h3>Calibration Standards</h3>
+                  <button type="button" class="btn btn-outline btn-sm" id="btnLoadExample">Load Sample</button>
+                </div>
+                <div class="sheet-wrap">
+                  <table class="sheet" id="calibTable">
+                    <thead>
+                      <tr>
+                        <th class="col-idx">#</th>
+                        <th id="thConcHeader">Concentration (µg/mL)</th>
+                        <th>Absorbance (AU)</th>
+                      </tr>
+                    </thead>
+                    <tbody id="calibTbody"></tbody>
+                  </table>
+                  <div class="sheet-footer">
+                    <span>Arrow keys, Tab, Enter, or paste from Excel</span>
+                    <button type="button" class="btn btn-outline btn-sm" id="btnAddCalibRow">+ Add Row</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="surface-card">
+                <div id="calibResultsArea">
+                  <div class="eq-card">
+                    <div class="eq-left">
+                      <div class="eq-label">Regression Equation</div>
+                      <div class="eq-formula" id="eqFormula">—</div>
+                      <div style="margin-top:0.4rem;" id="linearityBadgeWrap"></div>
+                      <div class="eq-substats" id="eqSubstats"></div>
+                    </div>
+                    <div class="eq-right">
+                      <div class="eq-label">R² Value</div>
+                      <div class="eq-r2" id="eqR2">—</div>
+                    </div>
+                  </div>
+
+                  <div class="sec-bar">
+                    <h3>GraphPad Prism Style Graph</h3>
+                  </div>
+                  <div class="chart-box">
+                    <canvas id="calibChart"></canvas>
+                  </div>
+                  <div class="chart-opts">
+                    <label><input type="checkbox" id="chkShowCI" checked /> Show 95% Confidence Band</label>
+                    <label><input type="checkbox" id="chkShowDev" checked /> Highlight Deviation Points</label>
+                  </div>
+
+                  <div class="export-row">
+                    <button type="button" class="btn btn-navy" id="btnDownloadPng">📥 Download Graph (PNG, 300 DPI)</button>
+                    <button type="button" class="btn btn-royal" id="btnDownloadPdf">📄 Download A4 PDF Report</button>
+                  </div>
+                </div>
+                <div id="calibEmptyMsg" class="empty-msg" style="display:none;">
+                  Enter at least 2 valid Concentration &amp; Absorbance pairs in the table to compute the calibration curve automatically.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-TAB 2: LINEARITY & PREDICTOR -->
+          <div id="sub-linearity" class="sub-panel">
+            <div class="surface-card">
+              <div class="sec-bar"><h3>Next-Step Absorbance Predictor</h3></div>
+              <div id="linEmptyMsg" class="empty-msg" style="display:none;">
+                Enter at least 2 valid calibration points in <strong>Calibration Curve</strong> to view linearity diagnostics and predictions.
+              </div>
+              <div id="linContent">
+                <div class="predictor-box">
+                  <div class="field">
+                    <label for="predTargetConc" id="predConcLabel">Target Concentration (µg/mL)</label>
+                    <input type="number" id="predTargetConc" step="0.5" value="12.00" />
+                  </div>
+                  <div class="pred-output" id="predOutputBox"><strong>Predicted Absorbance:</strong> —</div>
+                </div>
+
+                <div class="sec-bar"><h3>Point-by-Point Residual &amp; Linearity Check</h3></div>
+                <div class="data-table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th id="thLinConc">Concentration (µg/mL)</th>
+                        <th>Observed Abs (AU)</th>
+                        <th>Predicted Abs (AU)</th>
+                        <th>Residual (AU)</th>
+                        <th>Std. Res (σ)</th>
+                        <th>Rel. Dev (%)</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="residualTbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-TAB 3: UNKNOWN SAMPLE CALCULATOR -->
+          <div id="sub-unknowns" class="sub-panel">
+            <div class="surface-card">
+              <div class="toggle-bar">
+                <label class="switch-label">
+                  <input type="checkbox" id="chkCustomEq" />
+                  Use Custom Equation (y = mx + c)
+                </label>
+                <span id="unkActiveEqSummary" style="font-size:0.84rem; color:#475569; font-weight:600;">Active: —</span>
+              </div>
+
+              <div class="custom-eq-inputs" id="customEqBox">
+                <div class="field">
+                  <label for="customSlope">Custom Slope (m)</label>
+                  <input type="number" id="customSlope" value="0.07150" step="0.0001" />
+                </div>
+                <div class="field">
+                  <label for="customIntercept">Custom Y-Intercept (c)</label>
+                  <input type="number" id="customIntercept" value="0.00000" step="0.0001" />
+                </div>
+              </div>
+
+              <div class="sec-bar">
+                <h3>Unknown Samples Input</h3>
+                <button type="button" class="btn btn-outline btn-sm" id="btnClearUnk">Clear Samples</button>
+              </div>
+              <div class="sheet-wrap" style="margin-bottom:1rem;">
+                <table class="sheet" id="unkTable">
+                  <thead>
+                    <tr>
+                      <th class="col-idx">#</th>
+                      <th class="col-left">Sample ID</th>
+                      <th>Absorbance (AU)</th>
+                      <th>Dilution Factor</th>
+                    </tr>
+                  </thead>
+                  <tbody id="unkTbody"></tbody>
+                </table>
+                <div class="sheet-footer">
+                  <span>Paste rows directly from Excel or use Arrow / Tab / Enter keys</span>
+                  <button type="button" class="btn btn-outline btn-sm" id="btnAddUnkRow">+ Add Sample</button>
+                </div>
+              </div>
+
+              <div class="sec-bar"><h3>Calculated Unknown Concentrations</h3></div>
+              <div id="unkEmptyMsg" class="empty-msg">
+                Enter absorbance values above (with a valid calibration curve or custom equation) to calculate unknown concentrations.
+              </div>
+              <div id="unkResultsWrap" style="display:none;">
+                <div class="data-table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Sample ID</th>
+                        <th>Absorbance (AU)</th>
+                        <th>Dilution Factor</th>
+                        <th id="thUnkDil">Diluted Conc. (µg/mL)</th>
+                        <th id="thUnkFinal">Final Conc. (µg/mL)</th>
+                        <th>Range Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="unkResultsTbody"></tbody>
+                  </table>
+                </div>
+
+                <div class="metric-row">
+                  <div class="metric-card">
+                    <div class="m-lbl" id="lblUnkMean">Mean Final Conc. (µg/mL)</div>
+                    <div class="m-val" id="valUnkMean">—</div>
+                  </div>
+                  <div class="metric-card">
+                    <div class="m-lbl">Std. Deviation (SD)</div>
+                    <div class="m-val" id="valUnkSd">—</div>
+                  </div>
+                  <div class="metric-card">
+                    <div class="m-lbl">% RSD</div>
+                    <div class="m-val" id="valUnkRsd">—</div>
+                  </div>
+                </div>
+
+                <div class="export-row">
+                  <button type="button" class="btn btn-royal" id="btnDownloadPdfUnk">📄 Download A4 PDF Report</button>
+                  <button type="button" class="btn btn-outline" id="btnExportCsv">📊 Export Unknowns (CSV)</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 4. FOOTER: APA 7th EDITION CITATION & ACKNOWLEDGEMENTS -->
+  <footer class="footer-band" id="citationFooter">
+    <div class="footer-container">
+      <div class="footer-card">
+        <div class="cite-section">
+          <div class="cite-top">
+            <h4>How to Cite PharmaDesk (APA 7th Edition)</h4>
+            <button type="button" class="btn btn-outline btn-sm" id="btnCopyCite">📋 Copy Citation</button>
+          </div>
+          <div class="cite-code">Joshi, P., Arya, R. K. K., &amp; Verma, S. (2026). PharmaDesk: Quantitative Analytical &amp; Formulation Workbench for Pharmaceutical Research (Version 1.0) [Computer software]. https://pharmadesk.pages.dev</div>
+        </div>
+
+        <div class="ack-section">
+          <h4>Acknowledgements</h4>
+          <p>With gratitude to Almighty God, we thank the Department of Pharmaceutical Sciences (KUDOPS), Kumaun University, Bhimtal, and Dr. Rajeshwar Kamal Kant Arya for their guidance and academic support in developing this tool.</p>
+          <div class="ack-contact">
+            <span><strong>Author Contact:</strong> Puneet Joshi</span>
+            <a href="mailto:puneetjoc@gmail.com">
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1D63ED" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              puneetjoc@gmail.com
+            </a>
+            <a href="https://www.linkedin.com/in/puneetjoc/" target="_blank" rel="noopener noreferrer">
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"><rect width="24" height="24" rx="4" fill="#0A66C2"/><path fill="#FFFFFF" d="M6.94 8.5a1.56 1.56 0 1 1 0-3.12 1.56 1.56 0 0 1 0 3.12zM5.56 9.85h2.76V18.5H5.56V9.85zm4.49 0h2.64v1.18h.04c.37-.7 1.27-1.43 2.61-1.43 2.79 0 3.31 1.84 3.31 4.23v4.67h-2.76v-4.14c0-.99-.02-2.26-1.38-2.26-1.38 0-1.59 1.08-1.59 2.19v4.21H10.05V9.85z"/></svg>
+              https://www.linkedin.com/in/puneetjoc/
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="copyright-line">
+        © 2026 PHARMADESK · Puneet Joshi, Dr. Rajeshwar Kamal Kant Arya &amp; Saksham Verma
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toastEl"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const APP_URL = "https://pharmadesk.pages.dev";
+      const APA_TEXT =
+        "Joshi, P., Arya, R. K. K., & Verma, S. (2026). PharmaDesk: Quantitative Analytical & Formulation Workbench for Pharmaceutical Research (Version 1.0) [Computer software]. https://pharmadesk.pages.dev";
+      const ACK_TEXT =
+        "With gratitude to Almighty God, we thank the Department of Pharmaceutical Sciences (KUDOPS), Kumaun University, Bhimtal, and Dr. Rajeshwar Kamal Kant Arya for their guidance and academic support in developing this tool.";
+
+      const T_CRIT_95 = {
+        1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571,
+        6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262, 10: 2.228,
+        11: 2.201, 12: 2.179, 13: 2.160, 14: 2.145, 15: 2.131,
+        16: 2.120, 17: 2.110, 18: 2.101, 19: 2.093, 20: 2.086,
+        21: 2.080, 22: 2.074, 23: 2.069, 24: 2.064, 25: 2.060,
+        26: 2.056, 27: 2.052, 28: 2.048, 29: 2.045, 30: 2.042
+      };
+
+      const SAMPLE_CALIB = [
+        ["2", "0.142"],
+        ["4", "0.285"],
+        ["6", "0.429"],
+        ["8", "0.571"],
+        ["10", "0.715"]
+      ];
+
+      const SAMPLE_UNKS = [
+        ["Sample-1", "0.356", "10"],
+        ["Sample-2", "0.361", "10"],
+        ["Sample-3", "0.358", "10"]
+      ];
+
+      let calibChart = null;
+      let latestReg = null;
+      let latestCalibPoints = [];
+      let latestUnknownRows = [];
+      let latestUnknownStats = null;
+
+      // Optional hosted pharmadesk_logo.png probe (zero broken image in offline preview)
+      if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+        const probe = new Image();
+        probe.onload = function () {
+          const wrap = document.getElementById("logoContainer");
+          if (wrap) {
+            wrap.innerHTML = "";
+            probe.className = "brand-logo-img";
+            probe.alt = "PharmaDesk Logo";
+            wrap.appendChild(probe);
+          }
+        };
+        probe.src = "pharmadesk_logo.png";
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toastEl");
+        el.textContent = msg;
+        el.classList.add("show");
+        window.clearTimeout(showToast._t);
+        showToast._t = window.setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      function sanitizeNumeric(val) {
+        let s = String(val || "").replace(/[^0-9.\-]/g, "");
+        const neg = s.startsWith("-");
+        s = s.replace(/-/g, "");
+        const dot = s.indexOf(".");
+        if (dot !== -1) s = s.slice(0, dot + 1) + s.slice(dot + 1).replace(/\./g, "");
+        return (neg ? "-" : "") + s;
+      }
+
+      function formatEquation(m, c) {
+        const sign = c >= 0 ? "+" : "-";
+        return `y = ${m.toFixed(4)}x ${sign} ${Math.abs(c).toFixed(4)}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+      }
+
+      // Navigation & Jump Helpers
+      function openView(viewKey, subTab) {
+        document.querySelectorAll(".view-panel").forEach((p) => {
+          p.classList.toggle("active", p.id === `view-${viewKey}`);
+        });
+        document.querySelectorAll(".nav-link").forEach((l) => {
+          l.classList.toggle("active", l.dataset.nav === viewKey);
+        });
+
+        if (viewKey === "uv") {
+          if (subTab) openSubTab(subTab);
+          recomputeAll();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      }
+
+      function openSubTab(subKey) {
+        document.querySelectorAll(".sub-tab").forEach((b) => {
+          b.classList.toggle("active", b.dataset.sub === subKey);
+        });
+        document.querySelectorAll(".sub-panel").forEach((p) => {
+          p.classList.toggle("active", p.id === `sub-${subKey}`);
+        });
+        if (subKey === "calib" && calibChart) {
+          calibChart.resize();
+        }
+      }
+
+      function handleJump(target) {
+        if (target === "uv-calib") openView("uv", "calib");
+        else if (target === "uv-linearity") openView("uv", "linearity");
+        else if (target === "uv-unknowns") openView("uv", "unknowns");
+        else if (target === "pdf-export") {
+          openView("uv", "calib");
+          showToast("UV-Vis Calibrator ready — click Download A4 PDF Report to export.");
+        } else if (target === "cite-scroll") {
+          document.getElementById("citationFooter").scrollIntoView({ behavior: "smooth" });
+        } else if (target === "planned-kinetics") {
+          showToast("Korsmeyer–Peppas & Release Kinetics module is coming soon.");
+        } else if (target === "planned-phase") {
+          showToast("Pseudo-Ternary Phase Diagram module is coming soon.");
+        }
+      }
+
+      document.getElementById("btnBrandHome").addEventListener("click", () => openView("home"));
+      document.getElementById("btnBackHome").addEventListener("click", () => openView("home"));
+      document.getElementById("btnNavLaunch").addEventListener("click", () => openView("uv", "calib"));
+      document.getElementById("btnQuickLaunch").addEventListener("click", () => {
+        handleJump(document.getElementById("quickToolSelect").value);
+      });
+
+      document.querySelectorAll(".nav-link").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.nav;
+          if (target === "home") openView("home");
+          else if (target === "uv") openView("uv", "calib");
+          else if (target === "kinetics") handleJump("planned-kinetics");
+          else if (target === "phase") handleJump("planned-phase");
+        });
+      });
+
+      document.querySelectorAll("[data-jump]").forEach((el) => {
+        el.addEventListener("click", () => handleJump(el.dataset.jump));
+      });
+
+      document.querySelectorAll(".sub-tab").forEach((btn) => {
+        btn.addEventListener("click", () => openSubTab(btn.dataset.sub));
+      });
+
+      // Excel-Style Table Engine (Arrow/Tab/Enter + Multi-Row Paste)
+      function appendSheetRow(tbody, colTypes, values, placeholders, onUpdate) {
+        const rIdx = tbody.rows.length;
+        const tr = document.createElement("tr");
+
+        const idxTd = document.createElement("td");
+        idxTd.className = "row-idx";
+        idxTd.textContent = String(rIdx + 1);
+        tr.appendChild(idxTd);
+
+        colTypes.forEach((type, cIdx) => {
+          const td = document.createElement("td");
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.inputMode = type === "number" ? "decimal" : "text";
+          inp.className = "cell-input" + (type === "number" ? " num" : "");
+          inp.value = values && values[cIdx] !== undefined ? values[cIdx] : "";
+          inp.placeholder = placeholders && placeholders[cIdx] ? placeholders[cIdx] : "";
+          inp.autocomplete = "off";
+
+          inp.addEventListener("input", () => {
+            if (type === "number") {
+              const clean = sanitizeNumeric(inp.value);
+              if (clean !== inp.value) inp.value = clean;
+            }
+            onUpdate();
+          });
+
+          inp.addEventListener("keydown", (e) => {
+            const curRow = Array.from(tbody.rows).indexOf(tr);
+            if (e.key === "ArrowDown" || e.key === "Enter") {
+              e.preventDefault();
+              focusSheetCell(tbody, curRow + 1, cIdx, colTypes, placeholders, onUpdate);
+            } else if (e.key === "ArrowUp") {
+              e.preventDefault();
+              focusSheetCell(tbody, curRow - 1, cIdx, colTypes, placeholders, onUpdate);
+            } else if (e.key === "ArrowRight" && inp.selectionStart === inp.value.length) {
+              if (cIdx + 1 < colTypes.length) {
+                e.preventDefault();
+                focusSheetCell(tbody, curRow, cIdx + 1, colTypes, placeholders, onUpdate);
+              }
+            } else if (e.key === "ArrowLeft" && inp.selectionStart === 0) {
+              if (cIdx - 1 >= 0) {
+                e.preventDefault();
+                focusSheetCell(tbody, curRow, cIdx - 1, colTypes, placeholders, onUpdate);
+              }
+            }
+          });
+
+          inp.addEventListener("paste", (e) => {
+            const raw = (e.clipboardData || window.clipboardData).getData("text");
+            if (!raw) return;
+            const lines = raw.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n").filter((l) => l.trim() !== "");
+            const hasGrid = lines.length > 1 || lines[0].includes("\t") || (type === "number" && lines[0].includes(","));
+            if (!hasGrid) return;
+
+            e.preventDefault();
+            const startRow = Array.from(tbody.rows).indexOf(tr);
+            lines.forEach((line, i) => {
+              const cells = line.includes("\t") ? line.split("\t") : line.split(",");
+              const targetR = startRow + i;
+              while (targetR >= tbody.rows.length) {
+                appendSheetRow(tbody, colTypes, [], placeholders, onUpdate);
+              }
+              const rowInputs = tbody.rows[targetR].querySelectorAll("input.cell-input");
+              cells.forEach((val, j) => {
+                const targetC = cIdx + j;
+                if (targetC < rowInputs.length) {
+                  const trimmed = val.trim();
+                  rowInputs[targetC].value = colTypes[targetC] === "number" ? sanitizeNumeric(trimmed) : trimmed;
+                }
+              });
+            });
+            onUpdate();
+          });
+
+          td.appendChild(inp);
+          tr.appendChild(td);
+        });
+
+        tbody.appendChild(tr);
+      }
+
+      function focusSheetCell(tbody, r, c, colTypes, placeholders, onUpdate) {
+        if (r < 0 || c < 0 || c >= colTypes.length) return;
+        while (r >= tbody.rows.length) {
+          appendSheetRow(tbody, colTypes, [], placeholders, onUpdate);
+        }
+        const inputs = tbody.rows[r].querySelectorAll("input.cell-input");
+        if (inputs[c]) {
+          inputs[c].focus();
+          inputs[c].select();
+        }
+      }
+
+      function buildCalibGrid(prefill) {
+        const tbody = document.getElementById("calibTbody");
+        tbody.innerHTML = "";
+        const rows = Math.max(10, prefill ? prefill.length : 10);
+        for (let i = 0; i < rows; i++) {
+          const vals = prefill && prefill[i] ? prefill[i] : ["", ""];
+          appendSheetRow(tbody, ["number", "number"], vals, ["", ""], recomputeAll);
+        }
+      }
+
+      function buildUnkGrid(prefill) {
+        const tbody = document.getElementById("unkTbody");
+        tbody.innerHTML = "";
+        const rows = Math.max(6, prefill ? prefill.length : 6);
+        for (let i = 0; i < rows; i++) {
+          const vals = prefill && prefill[i] ? prefill[i] : ["", "", ""];
+          appendSheetRow(tbody, ["text", "number", "number"], vals, ["Sample-" + (i + 1), "", "1"], recomputeUnknowns);
+        }
+      }
+
+      function readCalibPoints() {
+        const tbody = document.getElementById("calibTbody");
+        const pts = [];
+        Array.from(tbody.rows).forEach((tr) => {
+          const inputs = tr.querySelectorAll("input.cell-input");
+          const xStr = inputs[0].value.trim();
+          const yStr = inputs[1].value.trim();
+          if (xStr === "" || yStr === "") return;
+          const x = Number(xStr);
+          const y = Number(yStr);
+          if (Number.isFinite(x) && Number.isFinite(y)) pts.push({ x, y });
+        });
+        return pts;
+      }
+
+      function computeRegression(pts) {
+        const n = pts.length;
+        if (n < 2) return null;
+        const xs = pts.map((p) => p.x);
+        const ys = pts.map((p) => p.y);
+        const xMean = xs.reduce((a, b) => a + b, 0) / n;
+        const yMean = ys.reduce((a, b) => a + b, 0) / n;
+
+        let sxx = 0, syy = 0, sxy = 0;
+        for (let i = 0; i < n; i++) {
+          const dx = xs[i] - xMean;
+          const dy = ys[i] - yMean;
+          sxx += dx * dx;
+          syy += dy * dy;
+          sxy += dx * dy;
+        }
+        if (sxx <= 1e-15) return null;
+
+        const slope = sxy / sxx;
+        const intercept = yMean - slope * xMean;
+        const yPred = xs.map((x) => slope * x + intercept);
+        const residuals = ys.map((y, i) => y - yPred[i]);
+        const ssRes = residuals.reduce((acc, r) => acc + r * r, 0);
+        const rSquared = syy > 1e-15 ? Math.max(0, Math.min(1, 1 - ssRes / syy)) : 1.0;
+        const sErr = n > 2 ? Math.sqrt(ssRes / (n - 2)) : 0;
+
+        const stdRes = residuals.map((r) => (sErr > 1e-12 ? r / sErr : 0));
+        const pctDev = residuals.map((r, i) => (Math.abs(yPred[i]) > 1e-12 ? (Math.abs(r) / Math.abs(yPred[i])) * 100 : 0));
+        const flags = residuals.map((_, i) => Math.abs(stdRes[i]) >= 2.5 || pctDev[i] >= 5.0);
+
+        const sortedX = [...xs].sort((a, b) => a - b);
+        const diffs = [];
+        for (let i = 1; i < sortedX.length; i++) {
+          if (sortedX[i] - sortedX[i - 1] > 1e-9) diffs.push(sortedX[i] - sortedX[i - 1]);
+        }
+        const stepX = diffs.length ? diffs.reduce((a, b) => a + b, 0) / diffs.length : 2.0;
+
+        return {
+          n, slope, intercept, rSquared, sErr, sxx, xMean,
+          xMin: Math.min(...xs), xMax: Math.max(...xs),
+          yMin: Math.min(...ys), yMax: Math.max(...ys),
+          equation: formatEquation(slope, intercept),
+          yPred, residuals, stdRes, pctDev, flags,
+          nextX: Math.max(...xs) + stepX
+        };
+      }
+
+      // GraphPad Prism-Style Chart.js Plugins
+      const prismPlugins = [
+        {
+          id: "whiteBackground",
+          beforeDraw(chart) {
+            const { ctx, width, height } = chart;
+            ctx.save();
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fillRect(0, 0, width, height);
+            ctx.restore();
+          }
+        },
+        {
+          id: "prismEquationBox",
+          afterDatasetsDraw(chart) {
+            const cfg = chart.options.plugins.prismEquationBox;
+            if (!cfg || !cfg.lines || !cfg.lines.length) return;
+            const { ctx, chartArea } = chart;
+            if (!chartArea) return;
+
+            ctx.save();
+            ctx.font = "bold 12px Inter, Arial, sans-serif";
+            const padX = 10, padY = 8, lineH = 17;
+            const maxW = Math.max(...cfg.lines.map((l) => ctx.measureText(l).width));
+            const boxW = maxW + padX * 2;
+            const boxH = cfg.lines.length * lineH + padY * 2 - 3;
+
+            const bx = cfg.alignRight ? chartArea.right - boxW - 12 : chartArea.left + 12;
+            const by = chartArea.top + 10;
+
+            ctx.fillStyle = "rgba(255, 255, 255, 0.96)";
+            ctx.strokeStyle = "#000000";
+            ctx.lineWidth = 1.1;
+            ctx.fillRect(bx, by, boxW, boxH);
+            ctx.strokeRect(bx, by, boxW, boxH);
+
+            ctx.fillStyle = "#000000";
+            ctx.textAlign = "left";
+            ctx.textBaseline = "top";
+            cfg.lines.forEach((line, idx) => ctx.fillText(line, bx + padX, by + padY + idx * lineH));
+            ctx.restore();
+          }
+        }
+      ];
+
+      function renderPrismChart(pts, reg) {
+        const canvas = document.getElementById("calibChart");
+        const unit = document.getElementById("concUnit").value;
+        const analyte = document.getElementById("analyteName").value.trim() || "UV-Vis Calibration";
+        const wl = Number(document.getElementById("wavelengthNm").value || 272).toFixed(1);
+        const showCI = document.getElementById("chkShowCI").checked;
+        const showDev = document.getElementById("chkShowDev").checked;
+
+        const span = Math.max(reg.xMax - reg.xMin, 1);
+        const xStart = Math.max(0, reg.xMin - 0.05 * span);
+        const xEnd = reg.xMax + 0.05 * span;
+        const linePts = [], ciUpper = [], ciLower = [];
+        const tCrit = T_CRIT_95[Math.max(1, Math.min(30, reg.n - 2))] || 1.96;
+
+        for (let i = 0; i <= 60; i++) {
+          const x = xStart + ((xEnd - xStart) * i) / 60;
+          const y = reg.slope * x + reg.intercept;
+          linePts.push({ x, y });
+          if (showCI && reg.n >= 3 && reg.sErr > 0 && reg.sxx > 0) {
+            const se = reg.sErr * Math.sqrt(1 / reg.n + Math.pow(x - reg.xMean, 2) / reg.sxx);
+            ciUpper.push({ x, y: y + tCrit * se });
+            ciLower.push({ x, y: y - tCrit * se });
+          }
+        }
+
+        const normalPts = [], devPts = [];
+        pts.forEach((p, idx) => {
+          if (showDev && reg.flags[idx]) devPts.push(p);
+          else normalPts.push(p);
+        });
+
+        const datasets = [
+          { type: "line", label: "Linear regression", data: linePts, borderColor: "#000000", borderWidth: 2.1, pointRadius: 0, tension: 0, order: 2 },
+          { type: "scatter", label: "Standards", data: normalPts, backgroundColor: "#000000", borderColor: "#000000", pointRadius: 5.5, pointHoverRadius: 7, order: 1 }
+        ];
+
+        if (devPts.length) {
+          datasets.push({ type: "scatter", label: "Deviation point", data: devPts, backgroundColor: "#FFFFFF", borderColor: "#B91C1C", borderWidth: 2.2, pointStyle: "rectRot", pointRadius: 6.5, order: 0 });
+        }
+
+        if (ciUpper.length) {
+          datasets.push({ type: "line", label: "95% CI band", data: ciUpper, borderColor: "rgba(0, 0, 0, 0.65)", borderWidth: 1.15, borderDash: [5, 4], pointRadius: 0, tension: 0, order: 3 });
+          datasets.push({ type: "line", label: "_ciLower", data: ciLower, borderColor: "rgba(0, 0, 0, 0.65)", borderWidth: 1.15, borderDash: [5, 4], pointRadius: 0, tension: 0, order: 3 });
+        }
+
+        if (calibChart) calibChart.destroy();
+        calibChart = new Chart(canvas.getContext("2d"), {
+          type: "scatter",
+          data: { datasets },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            layout: { padding: { top: 8, right: 14, bottom: 6, left: 6 } },
+            plugins: {
+              title: { display: true, text: `${analyte} (λ = ${wl} nm)`, color: "#000000", font: { size: 14, weight: "bold", family: "Inter, Arial, sans-serif" }, padding: { bottom: 12 } },
+              legend: { display: true, position: "bottom", labels: { color: "#000000", font: { size: 11, weight: "bold" }, usePointStyle: true, boxWidth: 10, filter: (item) => !item.text.startsWith("_") } },
+              tooltip: { backgroundColor: "#0F2137", titleColor: "#93C5FD", bodyColor: "#FFFFFF" },
+              prismEquationBox: { alignRight: reg.slope < 0, lines: [reg.equation, `R² = ${reg.rSquared.toFixed(5)}`, `n = ${reg.n}`] }
+            },
+            scales: {
+              x: { type: "linear", title: { display: true, text: `Concentration (${unit})`, color: "#000000", font: { size: 12.5, weight: "bold" } }, grid: { display: false }, border: { color: "#000000", width: 2 }, ticks: { color: "#000000", font: { size: 11, weight: "bold" }, padding: 6 } },
+              y: { type: "linear", title: { display: true, text: "Absorbance (AU)", color: "#000000", font: { size: 12.5, weight: "bold" } }, grid: { display: false }, border: { color: "#000000", width: 2 }, ticks: { color: "#000000", font: { size: 11, weight: "bold" }, padding: 6 } }
+            }
+          },
+          plugins: prismPlugins
+        });
+      }
+
+      function updateUnitHeaders() {
+        const unit = document.getElementById("concUnit").value;
+        document.getElementById("thConcHeader").textContent = `Concentration (${unit})`;
+        document.getElementById("predConcLabel").textContent = `Target Concentration (${unit})`;
+        document.getElementById("thLinConc").textContent = `Concentration (${unit})`;
+        document.getElementById("thUnkDil").textContent = `Diluted Conc. (${unit})`;
+        document.getElementById("thUnkFinal").textContent = `Final Conc. (${unit})`;
+        document.getElementById("lblUnkMean").textContent = `Mean Final Conc. (${unit})`;
+      }
+
+      function recomputeAll() {
+        updateUnitHeaders();
+        latestCalibPoints = readCalibPoints();
+        latestReg = computeRegression(latestCalibPoints);
+
+        const resArea = document.getElementById("calibResultsArea");
+        const emptyMsg = document.getElementById("calibEmptyMsg");
+        const linContent = document.getElementById("linContent");
+        const linEmpty = document.getElementById("linEmptyMsg");
+
+        if (!latestReg) {
+          resArea.style.display = "none";
+          emptyMsg.style.display = "block";
+          linContent.style.display = "none";
+          linEmpty.style.display = "block";
+          recomputeUnknowns();
+          return;
+        }
+
+        resArea.style.display = "block";
+        emptyMsg.style.display = "none";
+        linContent.style.display = "block";
+        linEmpty.style.display = "none";
+
+        document.getElementById("eqFormula").textContent = latestReg.equation;
+        document.getElementById("eqR2").textContent = latestReg.rSquared.toFixed(5);
+        document.getElementById("eqSubstats").innerHTML =
+          `<span><strong>Slope (m):</strong> ${latestReg.slope.toFixed(5)}</span>` +
+          `<span><strong>Intercept (c):</strong> ${latestReg.intercept.toFixed(5)}</span>` +
+          `<span><strong>n:</strong> ${latestReg.n}</span>`;
+
+        const r2 = latestReg.rSquared;
+        let badgeHtml = "";
+        if (r2 >= 0.995) badgeHtml = `<span class="badge badge-green">✓ Excellent Linearity (R² = ${r2.toFixed(5)} ≥ 0.995)</span>`;
+        else if (r2 >= 0.980) badgeHtml = `<span class="badge badge-amber">⚠ Moderate Linearity (R² = ${r2.toFixed(5)})</span>`;
+        else badgeHtml = `<span class="badge badge-red">✕ Poor Linearity (R² = ${r2.toFixed(5)} &lt; 0.980)</span>`;
+        document.getElementById("linearityBadgeWrap").innerHTML = badgeHtml;
+
+        renderPrismChart(latestCalibPoints, latestReg);
+        renderLinearityDiagnostics(latestCalibPoints, latestReg);
+        recomputeUnknowns();
+      }
+
+      function renderLinearityDiagnostics(pts, reg) {
+        const predInp = document.getElementById("predTargetConc");
+        if (!predInp.dataset.userEdited) predInp.value = reg.nextX.toFixed(2);
+        updatePredictorOutput();
+
+        const tbody = document.getElementById("residualTbody");
+        tbody.innerHTML = "";
+        pts.forEach((p, idx) => {
+          const tr = document.createElement("tr");
+          const status = reg.flags[idx] ? `<span class="badge badge-amber">⚠ Deviates</span>` : `<span class="badge badge-green">✓ Linear</span>`;
+          tr.innerHTML = `
+            <td>${p.x.toFixed(2)}</td>
+            <td>${p.y.toFixed(4)}</td>
+            <td>${reg.yPred[idx].toFixed(4)}</td>
+            <td>${reg.residuals[idx].toFixed(4)}</td>
+            <td>${reg.stdRes[idx].toFixed(2)}</td>
+            <td>${reg.pctDev[idx].toFixed(2)}%</td>
+            <td>${status}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      function updatePredictorOutput() {
+        const out = document.getElementById("predOutputBox");
+        if (!latestReg) { out.innerHTML = "<strong>Predicted Absorbance:</strong> —"; return; }
+        const unit = document.getElementById("concUnit").value;
+        const targetX = Number(document.getElementById("predTargetConc").value);
+        if (!Number.isFinite(targetX)) { out.innerHTML = "<strong>Predicted Absorbance:</strong> Enter a valid concentration"; return; }
+        const predY = latestReg.slope * targetX + latestReg.intercept;
+        out.innerHTML = `<strong>Predicted Absorbance:</strong> ${predY.toFixed(4)} AU <span style="color:#64748B;">(at ${targetX.toFixed(2)} ${unit})</span>`;
+      }
+
+      function getActiveUnknownModel() {
+        if (document.getElementById("chkCustomEq").checked) {
+          const m = Number(document.getElementById("customSlope").value);
+          const c = Number(document.getElementById("customIntercept").value);
+          if (!Number.isFinite(m) || Math.abs(m) <= 1e-12 || !Number.isFinite(c)) return null;
+          return { slope: m, intercept: c, equation: formatEquation(m, c), isCustom: true, yMin: -Infinity, yMax: Infinity };
+        }
+        if (!latestReg || Math.abs(latestReg.slope) <= 1e-12) return null;
+        return { slope: latestReg.slope, intercept: latestReg.intercept, equation: latestReg.equation, isCustom: false, yMin: latestReg.yMin, yMax: latestReg.yMax };
+      }
+
+      function recomputeUnknowns() {
+        const useCustom = document.getElementById("chkCustomEq").checked;
+        document.getElementById("customEqBox").classList.toggle("open", useCustom);
+
+        const model = getActiveUnknownModel();
+        document.getElementById("unkActiveEqSummary").textContent = model
+          ? `Active (${model.isCustom ? "Custom" : "Calibration Curve"}): ${model.equation}`
+          : "Active: Enter calibration points or valid custom slope";
+
+        const emptyEl = document.getElementById("unkEmptyMsg");
+        const wrapEl = document.getElementById("unkResultsWrap");
+        const tbody = document.getElementById("unkTbody");
+
+        latestUnknownRows = [];
+        latestUnknownStats = null;
+
+        if (!model) { emptyEl.style.display = "block"; wrapEl.style.display = "none"; return; }
+
+        let validIdx = 0;
+        Array.from(tbody.rows).forEach((tr) => {
+          const inputs = tr.querySelectorAll("input.cell-input");
+          const rawId = inputs[0].value.trim();
+          const absStr = inputs[1].value.trim();
+          const dfStr = inputs[2].value.trim();
+          if (absStr === "") return;
+          const absVal = Number(absStr);
+          if (!Number.isFinite(absVal)) return;
+          validIdx += 1;
+          const sid = rawId || `Sample-${validIdx}`;
+          let df = Number(dfStr);
+          if (!Number.isFinite(df) || df <= 0) df = 1.0;
+
+          const dilConc = (absVal - model.intercept) / model.slope;
+          const finalConc = dilConc * df;
+          let status = "Within Range";
+          if (model.isCustom) status = "Custom Eq.";
+          else if (absVal < model.yMin) status = "Below Curve";
+          else if (absVal > model.yMax) status = "Above Curve";
+
+          latestUnknownRows.push({ sid, absVal, df, dilConc, finalConc, status });
+        });
+
+        if (!latestUnknownRows.length) { emptyEl.style.display = "block"; wrapEl.style.display = "none"; return; }
+
+        emptyEl.style.display = "none";
+        wrapEl.style.display = "block";
+
+        const resTbody = document.getElementById("unkResultsTbody");
+        resTbody.innerHTML = "";
+        latestUnknownRows.forEach((row) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${escapeHtml(row.sid)}</td>
+            <td>${row.absVal.toFixed(4)}</td>
+            <td>${row.df.toFixed(2)}</td>
+            <td>${row.dilConc.toFixed(2)}</td>
+            <td class="highlight-conc">${row.finalConc.toFixed(2)}</td>
+            <td>${row.status}</td>
+          `;
+          resTbody.appendChild(tr);
+        });
+
+        const finals = latestUnknownRows.map((r) => r.finalConc);
+        const mean = finals.reduce((a, b) => a + b, 0) / finals.length;
+        const sd = finals.length > 1 ? Math.sqrt(finals.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / (finals.length - 1)) : 0;
+        const rsd = finals.length > 1 && Math.abs(mean) > 1e-12 ? (sd / Math.abs(mean)) * 100 : 0;
+        latestUnknownStats = { mean, sd, rsd };
+
+        document.getElementById("valUnkMean").textContent = mean.toFixed(2);
+        document.getElementById("valUnkSd").textContent = sd.toFixed(3);
+        document.getElementById("valUnkRsd").textContent = `${rsd.toFixed(2)}%`;
+      }
+
+      function getSafeFileStem() {
+        const raw = document.getElementById("analyteName").value.trim() || "UV_Calibration";
+        return raw.replace(/[^a-zA-Z0-9_-]+/g, "_").replace(/^_+|_+$/g, "") || "UV_Calibration";
+      }
+
+      function getHighResChartDataUrl() {
+        const srcCanvas = document.getElementById("calibChart");
+        const scale = 3;
+        const out = document.createElement("canvas");
+        out.width = srcCanvas.width * scale;
+        out.height = srcCanvas.height * scale + 54;
+        const ctx = out.getContext("2d");
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, out.width, out.height);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(srcCanvas, 0, 0, srcCanvas.width * scale, srcCanvas.height * scale);
+
+        ctx.fillStyle = "#64748B";
+        ctx.font = "italic 24px Inter, Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Generated with PharmaDesk | UV-Vis Calibrator", out.width / 2, out.height - 18);
+        return out.toDataURL("image/png", 1.0);
+      }
+
+      function downloadPng() {
+        if (!latestReg || !calibChart) { showToast("Enter at least 2 calibration points first."); return; }
+        const a = document.createElement("a");
+        a.href = getHighResChartDataUrl();
+        a.download = `${getSafeFileStem()}_GraphPad_Prism_300DPI.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast("Downloaded high-resolution PNG graph.");
+      }
+
+      function downloadA4Pdf() {
+        if (!window.jspdf || !window.jspdf.jsPDF) { showToast("PDF engine is loading. Please try again."); return; }
+        if (!latestReg && !latestUnknownRows.length) { showToast("Enter calibration points or unknown samples first."); return; }
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+        const pageW = 210, margin = 15, contentW = 180;
+        const unit = document.getElementById("concUnit").value;
+        const analyte = document.getElementById("analyteName").value.trim() || "Not Specified";
+        const wl = Number(document.getElementById("wavelengthNm").value || 272).toFixed(1);
+        const nowStr = new Date().toISOString().slice(0, 16).replace("T", " ");
+
+        // Header Banner
+        doc.setFillColor(15, 33, 55);
+        doc.rect(margin, 14, contentW, 29, "F");
+        doc.setFillColor(29, 99, 237);
+        doc.rect(margin, 43, contentW, 1.5, "F");
+
+        doc.setTextColor(147, 197, 253);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(8.2);
+        doc.text("PHARMADESK  |  QUANTITATIVE ANALYTICAL & FORMULATION WORKBENCH", pageW / 2, 20.5, { align: "center" });
+
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(14.5);
+        doc.text("UV-Vis Spectrophotometry Analytical Report", pageW / 2, 28, { align: "center" });
+
+        doc.setTextColor(226, 232, 240);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(7.6);
+        doc.text("Developed by: Puneet Joshi  |  Guide: Dr. Rajeshwar Kamal Kant Arya  |  Co-Author: Saksham Verma", pageW / 2, 34, { align: "center" });
+        doc.setTextColor(203, 213, 225);
+        doc.setFontSize(7.0);
+        doc.text(`Generated: ${nowStr}  |  ${APP_URL}`, pageW / 2, 39.5, { align: "center" });
+
+        let curY = 50;
+        const activeModel = getActiveUnknownModel();
+        const r2Text = latestReg
+          ? `${latestReg.rSquared.toFixed(5)} (${latestReg.rSquared >= 0.995 ? "PASS >= 0.995" : latestReg.rSquared >= 0.980 ? "MODERATE" : "LOW"})`
+          : "Custom Equation";
+
+        doc.autoTable({
+          startY: curY,
+          margin: { left: margin, right: margin },
+          head: [["Assay Parameter", "Value", "Regression Parameter", "Value"]],
+          body: [
+            ["Assay Type", "UV-Vis Spectrophotometry", "Regression Equation", latestReg ? latestReg.equation : (activeModel ? activeModel.equation : "-")],
+            ["Analyte / Drug", analyte, "R² Value", r2Text],
+            ["Wavelength (λmax)", `${wl} nm`, "Slope (m) / Intercept (c)", latestReg ? `m = ${latestReg.slope.toFixed(5)}, c = ${latestReg.intercept.toFixed(5)}` : (activeModel ? `m = ${activeModel.slope.toFixed(5)}, c = ${activeModel.intercept.toFixed(5)}` : "-")],
+            ["Standards (n)", latestReg ? String(latestReg.n) : "0", "Concentration Unit", unit]
+          ],
+          headStyles: { fillColor: [15, 33, 55], textColor: 255, fontSize: 8.2 },
+          bodyStyles: { fontSize: 8.0, textColor: [30, 41, 59] },
+          alternateRowStyles: { fillColor: [243, 247, 252] },
+          theme: "grid"
+        });
+        curY = doc.lastAutoTable.finalY + 6;
+
+        if (latestReg && calibChart) {
+          if (curY > 155) { doc.addPage(); curY = 18; }
+          doc.setFillColor(243, 247, 252);
+          doc.rect(margin, curY, contentW, 6.5, "F");
+          doc.setFillColor(29, 99, 237);
+          doc.rect(margin, curY, 1.5, 6.5, "F");
+          doc.setTextColor(15, 33, 55);
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(9.2);
+          doc.text("GraphPad Prism Style Calibration Curve", margin + 4, curY + 4.5);
+          curY += 8.5;
+
+          const imgW = 158, imgH = 92;
+          doc.addImage(getHighResChartDataUrl(), "PNG", (pageW - imgW) / 2, curY, imgW, imgH);
+          curY += imgH + 6;
+        }
+
+        if (latestCalibPoints.length) {
+          if (curY > 230) { doc.addPage(); curY = 18; }
+          doc.autoTable({
+            startY: curY,
+            margin: { left: margin, right: margin },
+            head: [["#", `Concentration (${unit})`, "Observed Abs (AU)", "Predicted Abs (AU)", "Residual (AU)", "Status"]],
+            body: latestCalibPoints.map((p, i) => [
+              String(i + 1), p.x.toFixed(2), p.y.toFixed(4),
+              latestReg ? latestReg.yPred[i].toFixed(4) : "-",
+              latestReg ? latestReg.residuals[i].toFixed(4) : "-",
+              latestReg ? (latestReg.flags[i] ? "Deviates" : "Linear") : "-"
+            ]),
+            headStyles: { fillColor: [15, 33, 55], textColor: 255, fontSize: 8.0 },
+            bodyStyles: { fontSize: 8.0, halign: "center" },
+            alternateRowStyles: { fillColor: [243, 247, 252] },
+            theme: "grid"
+          });
+          curY = doc.lastAutoTable.finalY + 6;
+        }
+
+        if (latestUnknownRows.length) {
+          if (curY > 220) { doc.addPage(); curY = 18; }
+          const unkBody = latestUnknownRows.map((r) => [r.sid, r.absVal.toFixed(4), r.df.toFixed(2), r.dilConc.toFixed(2), r.finalConc.toFixed(2), r.status]);
+          if (latestUnknownStats) {
+            unkBody.push(["Summary", `Mean: ${latestUnknownStats.mean.toFixed(2)} ${unit}`, `SD: ${latestUnknownStats.sd.toFixed(3)}`, `% RSD: ${latestUnknownStats.rsd.toFixed(2)}%`, "—", `n = ${latestUnknownRows.length}`]);
+          }
+          doc.autoTable({
+            startY: curY,
+            margin: { left: margin, right: margin },
+            head: [["Sample ID", "Absorbance (AU)", "Dilution Factor", `Diluted (${unit})`, `Final Conc. (${unit})`, "Range Status"]],
+            body: unkBody,
+            headStyles: { fillColor: [13, 148, 136], textColor: 255, fontSize: 8.0 },
+            bodyStyles: { fontSize: 8.0, halign: "center" },
+            alternateRowStyles: { fillColor: [243, 247, 252] },
+            theme: "grid"
+          });
+          curY = doc.lastAutoTable.finalY + 7;
+        }
+
+        if (curY > 235) { doc.addPage(); curY = 18; }
+        doc.setFillColor(15, 33, 55);
+        doc.rect(margin, curY, contentW, 6.2, "F");
+        doc.setTextColor(255, 255, 255);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(8.2);
+        doc.text("How to Cite PharmaDesk (APA 7th Edition)", margin + 3, curY + 4.2);
+        curY += 6.2;
+
+        doc.setFillColor(243, 247, 252);
+        doc.setDrawColor(203, 213, 225);
+        const citeLines = doc.splitTextToSize(APA_TEXT, contentW - 6);
+        const citeH = citeLines.length * 4.1 + 4;
+        doc.rect(margin, curY, contentW, citeH, "FD");
+        doc.setTextColor(30, 41, 59);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(7.6);
+        doc.text(citeLines, margin + 3, curY + 4.2);
+        curY += citeH + 4.5;
+
+        if (curY > 250) { doc.addPage(); curY = 18; }
+        const ackLines = doc.splitTextToSize(ACK_TEXT, contentW - 8);
+        const ackH = ackLines.length * 3.9 + 13;
+        doc.setFillColor(248, 250, 252);
+        doc.setDrawColor(203, 213, 225);
+        doc.rect(margin, curY, contentW, ackH, "FD");
+        doc.setFillColor(13, 148, 136);
+        doc.rect(margin, curY, 1.5, ackH, "F");
+
+        doc.setTextColor(15, 33, 55);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(8.2);
+        doc.text("Acknowledgements", margin + 4, curY + 4.5);
+
+        doc.setTextColor(51, 65, 85);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(7.6);
+        doc.text(ackLines, margin + 4, curY + 8.8);
+
+        doc.setTextColor(15, 33, 55);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(7.4);
+        doc.text("Author Contact: Puneet Joshi  |  Email: puneetjoc@gmail.com  |  LinkedIn: https://www.linkedin.com/in/puneetjoc/", margin + 4, curY + ackH - 2.6);
+
+        const pageCount = doc.internal.getNumberOfPages();
+        for (let p = 1; p <= pageCount; p++) {
+          doc.setPage(p);
+          doc.setDrawColor(203, 213, 225);
+          doc.line(margin, 282, pageW - margin, 282);
+          doc.setFont("helvetica", "italic");
+          doc.setFontSize(7.0);
+          doc.setTextColor(100, 116, 139);
+          doc.text("© 2026 PHARMADESK · Puneet Joshi, Dr. Rajeshwar Kamal Kant Arya & Saksham Verma", margin, 286.5);
+          doc.text(`Page ${p} of ${pageCount}`, pageW - margin, 286.5, { align: "right" });
+        }
+
+        doc.save(`${getSafeFileStem()}_PharmaDesk_Report.pdf`);
+        showToast("Downloaded formatted A4 PDF report.");
+      }
+
+      function exportUnknownsCsv() {
+        if (!latestUnknownRows.length) { showToast("No unknown sample results to export."); return; }
+        const unit = document.getElementById("concUnit").value;
+        const header = ["Sample ID", "Absorbance (AU)", "Dilution Factor", `Diluted Conc. (${unit})`, `Final Conc. (${unit})`, "Range Status"];
+        const lines = [header.join(",")];
+        latestUnknownRows.forEach((r) => {
+          lines.push([`"${r.sid.replace(/"/g, '""')}"`, r.absVal.toFixed(4), r.df.toFixed(2), r.dilConc.toFixed(2), r.finalConc.toFixed(2), `"${r.status}"`].join(","));
+        });
+        const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${getSafeFileStem()}_unknowns.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast("Exported unknown sample results as CSV.");
+      }
+
+      function copyCitation() {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(APA_TEXT).then(() => showToast("APA 7th citation copied to clipboard.")).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      }
+
+      function fallbackCopy() {
+        const ta = document.createElement("textarea");
+        ta.value = APA_TEXT;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); showToast("APA 7th citation copied to clipboard."); }
+        catch (_) { showToast("Select and copy the citation text manually."); }
+        ta.remove();
+      }
+
+      // Wire Controls
+      document.getElementById("analyteName").addEventListener("input", () => { if (latestReg) renderPrismChart(latestCalibPoints, latestReg); });
+      document.getElementById("concUnit").addEventListener("change", recomputeAll);
+      document.getElementById("wavelengthNm").addEventListener("input", () => { if (latestReg) renderPrismChart(latestCalibPoints, latestReg); });
+      document.getElementById("chkShowCI").addEventListener("change", () => { if (latestReg) renderPrismChart(latestCalibPoints, latestReg); });
+      document.getElementById("chkShowDev").addEventListener("change", () => { if (latestReg) renderPrismChart(latestCalibPoints, latestReg); });
+
+      document.getElementById("btnClearCalib").addEventListener("click", () => { buildCalibGrid([]); recomputeAll(); showToast("Calibration table cleared."); });
+      document.getElementById("btnLoadExample").addEventListener("click", () => {
+        document.getElementById("analyteName").value = "Paracetamol";
+        document.getElementById("concUnit").value = "µg/mL";
+        document.getElementById("wavelengthNm").value = "272.0";
+        buildCalibGrid(SAMPLE_CALIB);
+        recomputeAll();
+        showToast("Loaded sample Paracetamol standards.");
+      });
+      document.getElementById("btnAddCalibRow").addEventListener("click", () => appendSheetRow(document.getElementById("calibTbody"), ["number", "number"], ["", ""], ["", ""], recomputeAll));
+
+      document.getElementById("predTargetConc").addEventListener("input", (e) => { e.target.dataset.userEdited = "1"; updatePredictorOutput(); });
+      document.getElementById("chkCustomEq").addEventListener("change", recomputeUnknowns);
+      document.getElementById("customSlope").addEventListener("input", recomputeUnknowns);
+      document.getElementById("customIntercept").addEventListener("input", recomputeUnknowns);
+
+      document.getElementById("btnAddUnkRow").addEventListener("click", () => {
+        const tbody = document.getElementById("unkTbody");
+        appendSheetRow(tbody, ["text", "number", "number"], ["", "", ""], ["Sample-" + (tbody.rows.length + 1), "", "1"], recomputeUnknowns);
+      });
+      document.getElementById("btnClearUnk").addEventListener("click", () => { buildUnkGrid([]); recomputeUnknowns(); showToast("Unknown samples cleared."); });
+
+      document.getElementById("btnDownloadPng").addEventListener("click", downloadPng);
+      document.getElementById("btnDownloadPdf").addEventListener("click", downloadA4Pdf);
+      document.getElementById("btnDownloadPdfUnk").addEventListener("click", downloadA4Pdf);
+      document.getElementById("btnExportCsv").addEventListener("click", exportUnknownsCsv);
+      document.getElementById("btnCopyCite").addEventListener("click", copyCitation);
+
+      buildCalibGrid(SAMPLE_CALIB);
+      buildUnkGrid(SAMPLE_UNKS);
+      recomputeAll();
+    })();
+  </script>
+</body>
+</html>
