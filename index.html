@@ -3343,13 +3343,13 @@
       <div class="pay-modal-hdr">
         <div>
           <h3 id="payModalTitle">Unlock Pro Tool</h3>
-          <p id="payModalSub">Instant lifetime access on this device via Cashfree PG</p>
+          <p id="payModalSub">Single-use unlock (₹9 per app · re-locks after download or refresh)</p>
         </div>
         <button type="button" class="pay-close" id="btnPayClose" aria-label="Close">×</button>
       </div>
       <div class="pay-modal-body">
         <div class="pay-price-box">
-          <div class="pay-price-amt">₹9<span>One-time unlock · No subscription</span></div>
+          <div class="pay-price-amt">₹9<span>Per app · 1 session &amp; PNG download</span></div>
           <span class="pay-cf-badge">⚡ Cashfree · UPI / Card</span>
         </div>
         <form id="payForm">
@@ -3454,6 +3454,10 @@
           l.classList.toggle("active", l.dataset.nav === viewKey);
         });
 
+        if (viewKey !== "suite" && typeof lockAllProTools === "function") {
+          activeSuiteModKey = null;
+          lockAllProTools();
+        }
         if (viewKey === "uv") {
           if (subTab) openSubTab(subTab);
           recomputeAll();
@@ -4501,41 +4505,40 @@
       const CASHFREE_VERIFY_ENDPOINT = "/api/cashfree-verify";
       const STORAGE_UNLOCK_KEY = "pharmalytix_unlocked_v1";
       const ACADEMIC_CODES = ["PHARMA2026", "KUDOPS", "PHARMALYTIXPRO"];
+      // Clear any older saved unlocks so page refresh always re-locks Pro tools
+      try { localStorage.removeItem(STORAGE_UNLOCK_KEY); } catch (e) {}
 
+      // In-memory single-use unlocks only (re-locked on page refresh, leaving tool, or after PNG/CSV download)
+      const sessionUnlockedTools = new Set();
+      let activeSuiteModKey = null;
       let pendingPayTarget = null;
       let pendingPayModKey = null;
+      let pendingDownloadAction = null;
 
-      function getUnlockedSet() {
-        try {
-          const raw = localStorage.getItem(STORAGE_UNLOCK_KEY);
-          return new Set(raw ? JSON.parse(raw) : []);
-        } catch (e) {
-          return new Set();
-        }
-      }
-      function saveUnlockedSet(setObj) {
-        try {
-          localStorage.setItem(STORAGE_UNLOCK_KEY, JSON.stringify(Array.from(setObj)));
-        } catch (e) {}
-      }
       function isProLocked(jumpTarget) {
         const el = document.querySelector(`[data-jump="${jumpTarget}"][data-pro="1"]`);
         if (!el) return false;
-        const unlocked = getUnlockedSet();
-        return !(unlocked.has("ALL") || unlocked.has(jumpTarget));
+        return !sessionUnlockedTools.has(jumpTarget);
+      }
+      function lockProTool(jumpTarget) {
+        if (jumpTarget) sessionUnlockedTools.delete(jumpTarget);
+        refreshFreemiumBadges();
+      }
+      function lockAllProTools() {
+        sessionUnlockedTools.clear();
+        refreshFreemiumBadges();
       }
       function refreshFreemiumBadges() {
-        const unlocked = getUnlockedSet();
         document.querySelectorAll('[data-pro="1"]').forEach((el) => {
           const j = el.dataset.jump;
           const tag = el.querySelector(".status-tag");
           const cta = el.querySelector(".tool-spot-cta");
-          const isOpen = unlocked.has("ALL") || unlocked.has(j);
+          const isOpen = sessionUnlockedTools.has(j);
           if (tag) {
             tag.classList.remove("tag-live", "tag-pro", "tag-unlocked");
             if (isOpen) {
               tag.classList.add("tag-unlocked");
-              tag.textContent = "Unlocked";
+              tag.textContent = "Unlocked (1 Use)";
             } else {
               tag.classList.add("tag-pro");
               tag.textContent = "₹9 · Pro";
@@ -4547,24 +4550,30 @@
         });
       }
 
-      function openPayModal(jumpTarget, modKey) {
+      function openPayModal(jumpTarget, modKey, customSub) {
         pendingPayTarget = jumpTarget;
         pendingPayModKey = modKey;
         const meta = SUITE_META[modKey] || { title: "Pharmalytix Pro Module", sub: "" };
         document.getElementById("payModalTitle").textContent = "Unlock " + meta.title;
-        document.getElementById("payModalSub").textContent = "Pay ₹9 once via Cashfree UPI / Card to unlock this tool.";
+        document.getElementById("payModalSub").textContent = customSub || "Pay ₹9 via Cashfree UPI / Card for 1 use & PNG download of this app.";
         document.getElementById("payModal").classList.add("open");
       }
       function closePayModal() {
         document.getElementById("payModal").classList.remove("open");
       }
       function unlockToolAndOpen(jumpTarget, modKey, msg) {
-        const setObj = getUnlockedSet();
-        setObj.add(jumpTarget);
-        saveUnlockedSet(setObj);
+        sessionUnlockedTools.add(jumpTarget);
         refreshFreemiumBadges();
         closePayModal();
-        showToast(msg || "Tool unlocked! Welcome to Pharmalytix Pro.");
+        if (pendingDownloadAction) {
+          const fn = pendingDownloadAction;
+          pendingDownloadAction = null;
+          fn();
+          lockProTool(jumpTarget);
+          showToast("Downloaded! Tool re-locked (₹9 per app/download).");
+          return;
+        }
+        showToast(msg || "Unlocked for 1 use! Re-locks after download or refresh.");
         if (modKey) openSuiteModule(modKey);
       }
 
@@ -4579,9 +4588,9 @@
         });
       }
 
-      document.getElementById("btnPayClose").addEventListener("click", closePayModal);
+      document.getElementById("btnPayClose").addEventListener("click", () => { pendingDownloadAction = null; closePayModal(); });
       document.getElementById("payModal").addEventListener("click", (e) => {
-        if (e.target.id === "payModal") closePayModal();
+        if (e.target.id === "payModal") { pendingDownloadAction = null; closePayModal(); }
       });
 
       document.getElementById("payForm").addEventListener("submit", async (e) => {
@@ -4658,14 +4667,10 @@
       document.getElementById("btnApplyPromo").addEventListener("click", () => {
         const code = (document.getElementById("payPromoInput").value || "").trim().toUpperCase();
         if (ACADEMIC_CODES.includes(code)) {
-          const setObj = getUnlockedSet();
-          setObj.add("ALL");
-          saveUnlockedSet(setObj);
-          refreshFreemiumBadges();
-          closePayModal();
           document.getElementById("payPromoInput").value = "";
-          showToast("Academic access code accepted — all 14 tools unlocked!");
-          if (pendingPayModKey) openSuiteModule(pendingPayModKey);
+          if (pendingPayTarget) {
+            unlockToolAndOpen(pendingPayTarget, pendingPayModKey, "Promo code accepted — this tool is unlocked for 1 use!");
+          }
         } else {
           showToast("Invalid access code.");
         }
@@ -4767,7 +4772,7 @@
         return { m, b, r2, n };
       }
 
-      function downloadCanvasPng(canvasId, filename) {
+      function performCanvasPng(canvasId, filename) {
         const c = document.getElementById(canvasId);
         if (!c) return;
         const tmp = document.createElement("canvas");
@@ -4780,11 +4785,28 @@
         a.href = tmp.toDataURL("image/png", 1.0);
         a.download = filename;
         a.click();
+      }
+
+      function downloadCanvasPng(canvasId, filename) {
+        const jumpTarget = activeSuiteModKey ? "suite-" + activeSuiteModKey : null;
+        if (jumpTarget && document.querySelector(`[data-jump="${jumpTarget}"][data-pro="1"]`)) {
+          if (isProLocked(jumpTarget)) {
+            pendingDownloadAction = () => performCanvasPng(canvasId, filename);
+            openPayModal(jumpTarget, activeSuiteModKey, "Your previous download used your unlock. Pay ₹9 to download again.");
+            return;
+          }
+          performCanvasPng(canvasId, filename);
+          lockProTool(jumpTarget);
+          showToast("Downloaded " + filename + " — tool re-locked (₹9 per download).");
+          return;
+        }
+        performCanvasPng(canvasId, filename);
         showToast("Downloaded " + filename);
       }
 
       function openSuiteModule(modKey) {
         if (!SUITE_META[modKey]) return;
+        activeSuiteModKey = modKey;
         openView("suite");
         document.getElementById("suiteActiveTitle").textContent = SUITE_META[modKey].title;
         document.getElementById("suiteActiveSub").textContent = SUITE_META[modKey].sub;
@@ -4950,19 +4972,32 @@
           return;
         }
         renderKinRows(latestDissolPts.map(p => [p.t, Number(p.pct.toFixed(2))]));
+        if (isProLocked("suite-kinetics")) {
+          openPayModal("suite-kinetics", "kinetics", "Your % CDR data is loaded — pay ₹9 to unlock Release Kinetics.");
+          return;
+        }
         openSuiteModule("kinetics");
         showToast("Loaded computed % CDR profile into Release Kinetics.");
       });
       document.getElementById("btnDisCsv").addEventListener("click", () => {
         if (!latestDissolPts.length) return;
-        const header = "Time,Absorbance_AU,Dilution_Factor,Diluted_Conc,Actual_Conc,Cumulative_mg,Percent_CDR\n";
-        const body = latestDissolPts.map(p => [p.t, p.a, p.df, p.cDil.toFixed(4), p.cAct.toFixed(4), p.cumMg.toFixed(4), p.pct.toFixed(2)].join(",")).join("\n");
-        const blob = new Blob([header + body], { type: "text/csv;charset=utf-8;" });
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = "Pharmalytix_Dissolution_CDR.csv";
-        a.click();
-        showToast("Exported Pharmalytix_Dissolution_CDR.csv");
+        const doCsv = () => {
+          const header = "Time,Absorbance_AU,Dilution_Factor,Diluted_Conc,Actual_Conc,Cumulative_mg,Percent_CDR\n";
+          const body = latestDissolPts.map(p => [p.t, p.a, p.df, p.cDil.toFixed(4), p.cAct.toFixed(4), p.cumMg.toFixed(4), p.pct.toFixed(2)].join(",")).join("\n");
+          const blob = new Blob([header + body], { type: "text/csv;charset=utf-8;" });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "Pharmalytix_Dissolution_CDR.csv";
+          a.click();
+        };
+        if (isProLocked("suite-dissol")) {
+          pendingDownloadAction = doCsv;
+          openPayModal("suite-dissol", "dissol", "Your previous download used your unlock. Pay ₹9 to export again.");
+          return;
+        }
+        doCsv();
+        lockProTool("suite-dissol");
+        showToast("Exported CSV — tool re-locked (₹9 per download).");
       });
       ["disSlope", "disIntercept", "disDose", "disMedVol", "disSampleVol"].forEach(id => document.getElementById(id).addEventListener("input", calcDissol));
       ["disUnit", "disTimeUnit"].forEach(id => document.getElementById(id).addEventListener("change", calcDissol));
