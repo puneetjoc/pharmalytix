@@ -3482,8 +3482,27 @@
         return String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
       }
 
-      // Navigation & Jump Helpers
-      function openView(viewKey, subTab) {
+      // Navigation & Jump Helpers (with Browser History API so Android & Desktop Back/Forward work)
+      let isHandlingPopState = false;
+      function pushNavState(stateObj, hashStr, replace = false) {
+        if (isHandlingPopState) return;
+        try {
+          const cur = history.state;
+          if (!replace && cur && cur.view === stateObj.view && cur.sub === stateObj.sub && cur.mod === stateObj.mod && !cur.modal) {
+            return;
+          }
+          if (replace) {
+            history.replaceState(stateObj, "", hashStr);
+          } else {
+            history.pushState(stateObj, "", hashStr);
+          }
+        } catch (e) {}
+      }
+      try {
+        history.replaceState({ view: "home" }, "", location.hash && location.hash !== "#" ? location.hash : "#home");
+      } catch (e) {}
+
+      function openView(viewKey, subTab, skipHistory = false) {
         document.querySelectorAll(".view-panel").forEach((p) => {
           p.classList.toggle("active", p.id === `view-${viewKey}`);
         });
@@ -3496,21 +3515,25 @@
           lockAllProTools();
         }
         if (viewKey === "uv") {
-          if (subTab) openSubTab(subTab);
+          const activeSub = subTab || "calib";
+          if (subTab) openSubTab(subTab, true);
           recomputeAll();
+          if (!skipHistory) pushNavState({ view: "uv", sub: activeSub }, `#uv-${activeSub}`);
           window.scrollTo({ top: 0, behavior: "smooth" });
         } else {
+          if (viewKey === "home" && !skipHistory) pushNavState({ view: "home" }, "#home");
           window.scrollTo({ top: 0, behavior: "smooth" });
         }
       }
 
-      function openSubTab(subKey) {
+      function openSubTab(subKey, skipHistory = false) {
         document.querySelectorAll(".sub-tab").forEach((b) => {
           b.classList.toggle("active", b.dataset.sub === subKey);
         });
         document.querySelectorAll(".sub-panel").forEach((p) => {
           p.classList.toggle("active", p.id === `sub-${subKey}`);
         });
+        if (!skipHistory) pushNavState({ view: "uv", sub: subKey }, `#uv-${subKey}`);
         if (subKey === "calib" && calibChart) {
           calibChart.resize();
         }
@@ -4568,31 +4591,67 @@
         return { msg, subject, body };
       }
 
-      document.getElementById("btnFbCopy").addEventListener("click", () => {
+      function copyTextFallback(text) {
+        return new Promise((resolve) => {
+          const fallback = () => {
+            try {
+              const ta = document.createElement("textarea");
+              ta.value = text;
+              ta.setAttribute("readonly", "");
+              ta.style.position = "fixed";
+              ta.style.opacity = "0";
+              document.body.appendChild(ta);
+              ta.select();
+              ta.setSelectionRange(0, text.length);
+              const ok = document.execCommand("copy");
+              ta.remove();
+              resolve(Boolean(ok));
+            } catch (err) {
+              resolve(false);
+            }
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => resolve(true)).catch(fallback);
+          } else {
+            fallback();
+          }
+        });
+      }
+
+      document.getElementById("btnFbCopy").addEventListener("click", async () => {
         const { msg, body } = buildFeedbackPayload();
         if (!msg) { showToast("Please write a short feedback message first."); return; }
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(body).then(() => {
-            document.getElementById("fbStatus").textContent = "Feedback copied! You can paste it into an email to puneetjoc@gmail.com.";
-            showToast("Feedback copied to clipboard.");
-          }).catch(() => showToast("Copy failed — select and copy manually."));
-        } else {
-          const ta = document.createElement("textarea");
-          ta.value = body; document.body.appendChild(ta); ta.select();
-          document.execCommand("copy"); ta.remove();
-          document.getElementById("fbStatus").textContent = "Feedback copied! Paste into an email to puneetjoc@gmail.com.";
+        const ok = await copyTextFallback(body);
+        if (ok) {
+          document.getElementById("fbStatus").textContent = "Copied! Paste into an email to puneetjoc@gmail.com.";
           showToast("Feedback copied to clipboard.");
+        } else {
+          document.getElementById("fbStatus").textContent = "Please select and copy your message manually.";
+          showToast("Could not auto-copy.");
         }
       });
 
-      document.getElementById("feedbackForm").addEventListener("submit", (e) => {
+      document.getElementById("feedbackForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const { msg, subject, body } = buildFeedbackPayload();
         if (!msg) { showToast("Please enter your feedback message."); return; }
         const mailto = `mailto:puneetjoc@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-        window.location.href = mailto;
-        document.getElementById("fbStatus").textContent = "Thank you! Your email client has been opened with your feedback pre-filled (or use Copy Message).";
-        showToast("Thank you for your feedback!");
+        const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=puneetjoc%40gmail.com&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+        // Always copy message silently so nothing is lost if no default Mail app is configured
+        await copyTextFallback(body);
+
+        // Render direct clickable links (works reliably on Desktop Chrome, Android, and browsers without a Mail app)
+        const statusEl = document.getElementById("fbStatus");
+        statusEl.innerHTML = `Ready to send (copied to clipboard) — <a href="${gmailUrl}" target="_blank" rel="noopener" style="color:#028473;font-weight:700;text-decoration:underline;">Open in Gmail</a> · <a href="${mailto}" style="color:#101726;font-weight:700;text-decoration:underline;">Open Mail App</a>`;
+
+        // Open Gmail web compose safely in a new tab (never hijacks current SPA tab)
+        const win = window.open(gmailUrl, "_blank", "noopener,noreferrer");
+        if (win) {
+          showToast("Opening Gmail with your feedback pre-filled!");
+        } else {
+          showToast("Feedback copied! Tap Open in Gmail or Open Mail App below.");
+        }
       });
 
       // ---- FREEMIUM + CASHFREE ₹9 CHECKOUT ENGINE ----
@@ -4654,14 +4713,32 @@
         document.getElementById("payModalTitle").textContent = "Unlock " + meta.title;
         document.getElementById("payModalSub").textContent = customSub || "Pay ₹9 via Cashfree UPI / Card for 1 use & PNG download of this app.";
         document.getElementById("payModal").classList.add("open");
+        try {
+          if (!history.state || !history.state.modal) {
+            history.pushState({ view: (history.state && history.state.view) || "home", modal: "pay" }, "", "#checkout");
+          }
+        } catch (e) {}
       }
-      function closePayModal() {
+      function closePayModal(fromPopState = false) {
+        const wasOpen = document.getElementById("payModal").classList.contains("open");
         document.getElementById("payModal").classList.remove("open");
+        if (wasOpen && !fromPopState) {
+          try {
+            if (history.state && history.state.modal === "pay") {
+              history.back();
+            }
+          } catch (e) {}
+        }
       }
       function unlockToolAndOpen(jumpTarget, modKey, msg) {
         sessionUnlockedTools.add(jumpTarget);
         refreshFreemiumBadges();
-        closePayModal();
+        closePayModal(true);
+        try {
+          if (history.state && history.state.modal === "pay") {
+            history.replaceState(modKey ? { view: "suite", mod: modKey } : { view: "home" }, "", modKey ? `#suite-${modKey}` : "#home");
+          }
+        } catch (e) {}
         if (pendingDownloadAction) {
           const fn = pendingDownloadAction;
           pendingDownloadAction = null;
@@ -4901,10 +4978,11 @@
         showToast("Downloaded " + filename);
       }
 
-      function openSuiteModule(modKey) {
+      function openSuiteModule(modKey, skipHistory = false) {
         if (!SUITE_META[modKey]) return;
         activeSuiteModKey = modKey;
-        openView("suite");
+        openView("suite", null, true);
+        if (!skipHistory) pushNavState({ view: "suite", mod: modKey }, `#suite-${modKey}`);
         document.getElementById("suiteActiveTitle").textContent = SUITE_META[modKey].title;
         document.getElementById("suiteActiveSub").textContent = SUITE_META[modKey].sub;
         document.querySelectorAll(".suite-panel").forEach((p) => {
@@ -5897,6 +5975,35 @@
         note.className = "wm-preview-note";
         note.textContent = "Preview watermarked (© Pharmalytix) · Click Download PNG for the clean 300 DPI plot";
         wrap.insertAdjacentElement("afterend", note);
+      });
+
+      // Handle Chrome / Android Back & Forward navigation across all views & checkout modal
+      window.addEventListener("popstate", (e) => {
+        isHandlingPopState = true;
+        try {
+          const modal = document.getElementById("payModal");
+          if (modal && modal.classList.contains("open") && !(e.state && e.state.modal === "pay")) {
+            pendingDownloadAction = null;
+            closePayModal(true);
+            return;
+          }
+          const st = e.state || { view: "home" };
+          if (st.view === "uv") {
+            openView("uv", st.sub || "calib", true);
+          } else if (st.view === "suite" && st.mod && SUITE_META[st.mod]) {
+            const target = "suite-" + st.mod;
+            if (typeof isProLocked === "function" && isProLocked(target)) {
+              openView("home", null, true);
+              showToast("Pro tool re-locked (₹9 per use).");
+            } else {
+              openSuiteModule(st.mod, true);
+            }
+          } else {
+            openView("home", null, true);
+          }
+        } finally {
+          isHandlingPopState = false;
+        }
       });
 
       // Initialize all 11 suite sample tables
