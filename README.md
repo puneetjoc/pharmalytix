@@ -28,4 +28,4 @@ pharmalytix/
 ## Testing Tips
 
 - On the live domain, the **Test ₹9 Unlock** preview button is automatically hidden. Add `?preview=1` to your URL if you want to test the unlock UI without paying.
-- Built-in academic access codes (`PHARMA2026`, `KUDOPS`, `PHARMALYTIXPRO`) unlock all 14 tools for faculty/reviewers.
+- Built-in academic access codes (`puneetjoc`, `rkk`) unlock the selected Pro tool for a single use for faculty/reviewers.
