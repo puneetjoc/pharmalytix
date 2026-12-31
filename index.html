@@ -577,13 +577,15 @@
       border-radius: 12px;
       padding: 0.75rem;
     }
-    /* Anti-screenshot © Pharmalytix watermark overlay on Pro preview charts (excluded from Download PNG) */
+    /* Anti-screenshot © Pharmalytix watermark overlay on all preview charts (excluded from Download PNG / PDF) */
+    .chart-box,
     .suite-panel:not(#panel-buffer) .suite-chart-box,
     .suite-panel:not(#panel-buffer) .ternary-wrap {
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
     }
+    .chart-box::after,
     .suite-panel:not(#panel-buffer) .suite-chart-box::after,
     .suite-panel:not(#panel-buffer) .ternary-wrap::after {
       content: "";
@@ -605,6 +607,7 @@
     }
     /* Hide Pro preview content entirely if someone tries to Print / Save PDF from browser */
     @media print {
+      .chart-box::after,
       .suite-panel:not(#panel-buffer) .suite-chart-box::after,
       .suite-panel:not(#panel-buffer) .ternary-wrap::after {
         background-color: rgba(255, 255, 255, 0.94);
@@ -5884,7 +5887,7 @@
       document.querySelectorAll(".iso-w, .iso-e").forEach(el => el.addEventListener("input", calcBuffer));
 
       // Anti-screenshot & copy protection for Pro chart previews (Download PNG exports clean canvas)
-      document.querySelectorAll('.suite-panel:not(#panel-buffer) .suite-chart-box, .suite-panel:not(#panel-buffer) .ternary-wrap').forEach((wrap) => {
+      document.querySelectorAll('.chart-box, .suite-panel:not(#panel-buffer) .suite-chart-box, .suite-panel:not(#panel-buffer) .ternary-wrap').forEach((wrap) => {
         wrap.addEventListener("contextmenu", (e) => {
           e.preventDefault();
           showToast("© Pharmalytix — Use Download PNG for a clean, un-watermarked image.");
