@@ -564,7 +564,7 @@
     }
     .suite-chart-box {
       position: relative;
-      height: 330px;
+      height: 395px;
       width: 100%;
     }
     .ternary-wrap {
@@ -1080,7 +1080,7 @@
     /* Chart Card */
     .chart-box {
       position: relative;
-      height: 360px;
+      height: 420px;
       width: 100%;
     }
 
@@ -3828,130 +3828,190 @@
           }
         },
         {
-          id: "pubStatBox",
-          afterDatasetsDraw(chart) {
-            const cfg = chart.options.plugins.pubStatBox;
-            if (!cfg || !cfg.lines || !cfg.lines.length) return;
-            const { ctx, chartArea } = chart;
-            if (!chartArea) return;
+          id: "pubHeaderBand",
+          beforeLayout(chart) {
+            const ctx = chart.ctx;
+            if (!ctx) return;
+            const availW = Math.max(220, (chart.width || 500) - 28);
+            const compact = availW < 380;
 
-            ctx.save();
-            const compact = chartArea.width < 340;
-            ctx.font = compact ? "bold 9.5px Arial, Inter, sans-serif" : "bold 12px Arial, Inter, sans-serif";
-            const padX = compact ? 6 : 10, padY = compact ? 5 : 8, lineH = compact ? 13 : 17;
-            const maxW = Math.max(...cfg.lines.map((l) => ctx.measureText(l).width));
-            const boxW = maxW + padX * 2;
-            const boxH = cfg.lines.length * lineH + padY * 2 - 3;
-
-            const bx = cfg.alignRight ? chartArea.right - boxW - 14 : chartArea.left + 14;
-            const by = cfg.alignBottom ? chartArea.bottom - boxH - 14 : chartArea.top + 12;
-
-            ctx.fillStyle = "rgba(255, 255, 255, 0.96)";
-            ctx.strokeStyle = "#000000";
-            ctx.lineWidth = 1.2;
-            ctx.fillRect(bx, by, boxW, boxH);
-            ctx.strokeRect(bx, by, boxW, boxH);
-
-            ctx.fillStyle = "#000000";
-            ctx.textAlign = "left";
-            ctx.textBaseline = "top";
-            cfg.lines.forEach((line, idx) => ctx.fillText(line, bx + padX, by + padY + idx * lineH));
-            ctx.restore();
-          }
-        },
-        {
-          id: "pubInsideLegend",
-          afterDatasetsDraw(chart) {
-            const cfg = chart.options.plugins.pubInsideLegend;
-            if (!cfg || cfg.display === false) return;
-            const { ctx, chartArea, data } = chart;
-            if (!chartArea || !data || !data.datasets) return;
-
-            const items = data.datasets.filter((ds) => ds.label && !ds.label.startsWith("_"));
-            if (!items.length) return;
-
-            ctx.save();
-            const compact = chartArea.width < 340;
-            ctx.font = compact ? "bold 9.5px Arial, Inter, sans-serif" : "bold 11.5px Arial, Inter, sans-serif";
-            const glyphW = compact ? 18 : 24, gap = compact ? 6 : 8, rowH = compact ? 14 : 18;
-            const maxLabelW = Math.max(...items.map((ds) => ctx.measureText(ds.label).width));
-            const totalW = glyphW + gap + maxLabelW;
-            const totalH = items.length * rowH;
-
-            const pos = cfg.position || "bottom-right";
-            let lx = pos.includes("right") ? chartArea.right - totalW - 14 : chartArea.left + 14;
-            let ly = pos.includes("bottom") ? chartArea.bottom - totalH - 10 : chartArea.top + 12;
-
-            // Subtle white backing only behind text so lines never obscure labels
-            ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
-            ctx.fillRect(lx - 4, ly - 3, totalW + 8, totalH + 4);
-
-            items.forEach((ds, i) => {
-              const cy = ly + i * rowH + rowH / 2 - 1;
-              const isBar = chart.config.type === "bar" || ds.type === "bar";
-              const isLine = !isBar && ((ds.type === "line" || (chart.config.type === "line" && ds.type !== "scatter")) && (ds.pointRadius === 0 || (ds.borderWidth && ds.borderWidth > 0 && ds.pointRadius === 0)));
-              const isLineWithPts = !isBar && !isLine && (ds.type === "line" || chart.config.type === "line");
-
+            // 1. Measure framed stat/equation rows (packed horizontally, wrapped cleanly if needed)
+            const statCfg = chart.options.plugins.pubStatBox;
+            let statRows = [];
+            if (statCfg && statCfg.lines && statCfg.lines.length) {
               ctx.save();
-              if (isBar) {
-                ctx.fillStyle = ds.backgroundColor || "#101726";
-                ctx.strokeStyle = ds.borderColor || "#000000";
-                ctx.lineWidth = 1.3;
-                ctx.fillRect(lx + 4, cy - 5, 16, 10);
-                ctx.strokeRect(lx + 4, cy - 5, 16, 10);
-              } else if (isLine) {
-                ctx.strokeStyle = ds.borderColor || "#000000";
-                ctx.lineWidth = ds.borderWidth || 2.1;
-                if (ds.borderDash) ctx.setLineDash(ds.borderDash);
-                ctx.beginPath();
-                ctx.moveTo(lx, cy);
-                ctx.lineTo(lx + glyphW, cy);
-                ctx.stroke();
-              } else if (isLineWithPts) {
-                ctx.strokeStyle = ds.borderColor || "#000000";
-                ctx.lineWidth = ds.borderWidth || 2.0;
-                if (ds.borderDash) ctx.setLineDash(ds.borderDash);
-                ctx.beginPath();
-                ctx.moveTo(lx, cy);
-                ctx.lineTo(lx + glyphW, cy);
-                ctx.stroke();
-                ctx.setLineDash([]);
-                ctx.fillStyle = ds.backgroundColor || "#000000";
-                ctx.strokeStyle = ds.borderColor || "#000000";
-                ctx.lineWidth = 1.6;
-                if (ds.pointStyle === "rect") {
-                  ctx.fillRect(lx + glyphW / 2 - 4, cy - 4, 8, 8);
-                  ctx.strokeRect(lx + glyphW / 2 - 4, cy - 4, 8, 8);
+              ctx.font = compact ? "bold 10px Arial, Inter, sans-serif" : "bold 11.5px Arial, Inter, sans-serif";
+              const sep = "   |   ";
+              let cur = "";
+              statCfg.lines.forEach((raw) => {
+                const seg = String(raw).trim();
+                if (!seg) return;
+                const cand = cur ? cur + sep + seg : seg;
+                if (cur && ctx.measureText(cand).width > availW - 24) {
+                  statRows.push(cur);
+                  cur = seg;
                 } else {
-                  ctx.beginPath();
-                  ctx.arc(lx + glyphW / 2, cy, 4.2, 0, Math.PI * 2);
-                  ctx.fill();
-                  ctx.stroke();
+                  cur = cand;
                 }
-              } else {
-                // Scatter marker
-                ctx.fillStyle = ds.backgroundColor || "#000000";
-                ctx.strokeStyle = ds.borderColor || "#000000";
-                ctx.lineWidth = ds.borderWidth || 1.5;
-                if (ds.pointStyle === "rectRot") {
-                  ctx.translate(lx + glyphW / 2, cy);
-                  ctx.rotate(Math.PI / 4);
-                  ctx.fillRect(-4, -4, 8, 8);
-                  ctx.strokeRect(-4, -4, 8, 8);
-                } else {
-                  ctx.beginPath();
-                  ctx.arc(lx + glyphW / 2, cy, 4.8, 0, Math.PI * 2);
-                  ctx.fill();
-                  ctx.stroke();
-                }
-              }
+              });
+              if (cur) statRows.push(cur);
               ctx.restore();
+            }
+            const statLineH = compact ? 15 : 17;
+            const statPadY = compact ? 5 : 6;
+            const statBoxH = statRows.length ? (statRows.length * statLineH + statPadY * 2 - 2) : 0;
+
+            // 2. Measure centered horizontal legend rows
+            const legCfg = chart.options.plugins.pubInsideLegend;
+            let legRows = [];
+            const glyphW = compact ? 18 : 22;
+            const itemGap = compact ? 10 : 16;
+            const labelGap = 6;
+            if (legCfg && legCfg.display !== false && chart.data && chart.data.datasets) {
+              const items = chart.data.datasets.filter((ds) => ds.label && !ds.label.startsWith("_"));
+              if (items.length) {
+                ctx.save();
+                ctx.font = compact ? "bold 10px Arial, Inter, sans-serif" : "bold 11.5px Arial, Inter, sans-serif";
+                let row = [], rowW = 0;
+                items.forEach((ds) => {
+                  const w = glyphW + labelGap + ctx.measureText(ds.label).width;
+                  const addW = row.length ? itemGap + w : w;
+                  if (row.length && rowW + addW > availW) {
+                    legRows.push({ items: row, width: rowW });
+                    row = [{ ds, w }];
+                    rowW = w;
+                  } else {
+                    row.push({ ds, w });
+                    rowW += addW;
+                  }
+                });
+                if (row.length) legRows.push({ items: row, width: rowW });
+                ctx.restore();
+              }
+            }
+            const legRowH = compact ? 16 : 19;
+            const legTotalH = legRows.length ? (legRows.length * legRowH) : 0;
+
+            const gapBetween = (statBoxH && legTotalH) ? 8 : 0;
+            const bottomPad = (statBoxH || legTotalH) ? 14 : 8;
+            const reserveBottom = statBoxH + gapBetween + legTotalH + bottomPad + 6;
+
+            chart.$pubHeader = { compact, statRows, statLineH, statPadY, statBoxH, legRows, legRowH, legTotalH, glyphW, itemGap, labelGap, gapBetween, bottomPad };
+
+            if (chart.options.plugins.title) {
+              chart.options.plugins.title.padding = { top: 4, bottom: reserveBottom };
+            }
+            if (chart.titleBlock && chart.titleBlock.options) {
+              chart.titleBlock.options.padding = { top: 4, bottom: reserveBottom };
+            }
+          },
+          afterDraw(chart) {
+            const h = chart.$pubHeader;
+            const { ctx, chartArea } = chart;
+            if (!h || !chartArea) return;
+
+            ctx.save();
+            const centerX = (chartArea.left + chartArea.right) / 2;
+            let cursorBottom = chartArea.top - h.bottomPad;
+
+            // Draw centered horizontal legend cleanly ABOVE chartArea (zero overlap with bars/curves)
+            if (h.legRows.length) {
+              const legTop = cursorBottom - h.legTotalH;
+              ctx.font = h.compact ? "bold 10px Arial, Inter, sans-serif" : "bold 11.5px Arial, Inter, sans-serif";
+              h.legRows.forEach((rowObj, rIdx) => {
+                let lx = Math.max(10, centerX - rowObj.width / 2);
+                const cy = legTop + rIdx * h.legRowH + h.legRowH / 2;
+                rowObj.items.forEach(({ ds, w }) => {
+                  const isBar = chart.config.type === "bar" || ds.type === "bar";
+                  const isLine = !isBar && ((ds.type === "line" || (chart.config.type === "line" && ds.type !== "scatter")) && (ds.pointRadius === 0 || (ds.borderWidth && ds.borderWidth > 0 && ds.pointRadius === 0)));
+                  const isLineWithPts = !isBar && !isLine && (ds.type === "line" || chart.config.type === "line");
+
+                  ctx.save();
+                  if (isBar) {
+                    ctx.fillStyle = ds.backgroundColor || "#101726";
+                    ctx.strokeStyle = ds.borderColor || "#000000";
+                    ctx.lineWidth = 1.2;
+                    ctx.fillRect(lx + 2, cy - 5, 14, 10);
+                    ctx.strokeRect(lx + 2, cy - 5, 14, 10);
+                  } else if (isLine) {
+                    ctx.strokeStyle = ds.borderColor || "#000000";
+                    ctx.lineWidth = ds.borderWidth || 2.1;
+                    if (ds.borderDash) ctx.setLineDash(ds.borderDash);
+                    ctx.beginPath();
+                    ctx.moveTo(lx, cy);
+                    ctx.lineTo(lx + h.glyphW, cy);
+                    ctx.stroke();
+                  } else if (isLineWithPts) {
+                    ctx.strokeStyle = ds.borderColor || "#000000";
+                    ctx.lineWidth = ds.borderWidth || 2.0;
+                    if (ds.borderDash) ctx.setLineDash(ds.borderDash);
+                    ctx.beginPath();
+                    ctx.moveTo(lx, cy);
+                    ctx.lineTo(lx + h.glyphW, cy);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.fillStyle = ds.backgroundColor || "#000000";
+                    ctx.strokeStyle = ds.borderColor || "#000000";
+                    ctx.lineWidth = 1.5;
+                    if (ds.pointStyle === "rect") {
+                      ctx.fillRect(lx + h.glyphW / 2 - 3.5, cy - 3.5, 7, 7);
+                      ctx.strokeRect(lx + h.glyphW / 2 - 3.5, cy - 3.5, 7, 7);
+                    } else {
+                      ctx.beginPath();
+                      ctx.arc(lx + h.glyphW / 2, cy, 3.8, 0, Math.PI * 2);
+                      ctx.fill();
+                      ctx.stroke();
+                    }
+                  } else {
+                    ctx.fillStyle = ds.backgroundColor || "#000000";
+                    ctx.strokeStyle = ds.borderColor || "#000000";
+                    ctx.lineWidth = ds.borderWidth || 1.5;
+                    if (ds.pointStyle === "rectRot") {
+                      ctx.translate(lx + h.glyphW / 2, cy);
+                      ctx.rotate(Math.PI / 4);
+                      ctx.fillRect(-3.8, -3.8, 7.6, 7.6);
+                      ctx.strokeRect(-3.8, -3.8, 7.6, 7.6);
+                    } else {
+                      ctx.beginPath();
+                      ctx.arc(lx + h.glyphW / 2, cy, 4.2, 0, Math.PI * 2);
+                      ctx.fill();
+                      ctx.stroke();
+                    }
+                  }
+                  ctx.restore();
+
+                  ctx.fillStyle = "#000000";
+                  ctx.textAlign = "left";
+                  ctx.textBaseline = "middle";
+                  ctx.fillText(ds.label, lx + h.glyphW + h.labelGap, cy);
+                  lx += w + h.itemGap;
+                });
+              });
+              cursorBottom = legTop - h.gapBetween;
+            }
+
+            // Draw framed equation / stats summary box cleanly ABOVE the legend
+            if (h.statRows.length) {
+              ctx.font = h.compact ? "bold 10px Arial, Inter, sans-serif" : "bold 11.5px Arial, Inter, sans-serif";
+              const padX = h.compact ? 8 : 12;
+              const maxW = Math.max(...h.statRows.map((l) => ctx.measureText(l).width));
+              const boxW = Math.min(chart.width - 20, maxW + padX * 2);
+              const bx = Math.max(10, centerX - boxW / 2);
+              const by = cursorBottom - h.statBoxH;
+
+              ctx.fillStyle = "#FFFFFF";
+              ctx.strokeStyle = "#000000";
+              ctx.lineWidth = 1.2;
+              ctx.fillRect(bx, by, boxW, h.statBoxH);
+              ctx.strokeRect(bx, by, boxW, h.statBoxH);
 
               ctx.fillStyle = "#000000";
-              ctx.textAlign = "left";
-              ctx.textBaseline = "middle";
-              ctx.fillText(ds.label, lx + glyphW + gap, cy);
-            });
+              ctx.textAlign = "center";
+              ctx.textBaseline = "top";
+              h.statRows.forEach((line, idx) => {
+                ctx.fillText(line, bx + boxW / 2, by + h.statPadY + idx * h.statLineH);
+              });
+            }
             ctx.restore();
           }
         }
@@ -4032,7 +4092,7 @@
             animation: false,
             layout: { padding: { top: 8, right: 16, bottom: 8, left: 10 } },
             plugins: {
-              title: { display: true, text: `${analyte} (λ = ${wl} nm)`, color: "#000000", font: { size: 15, weight: "bold", family: "Arial, Inter, sans-serif" }, padding: { bottom: 12 } },
+              title: { display: true, text: `${analyte} (λ = ${wl} nm)`, color: "#000000", font: { size: 15, weight: "bold", family: "Arial, Inter, sans-serif" }, padding: { top: 4, bottom: 76 } },
               legend: { display: false },
               tooltip: { backgroundColor: "#101726", titleColor: "#93C5FD", bodyColor: "#FFFFFF" },
               pubStatBox: { alignRight: reg.slope < 0, lines: [reg.equation, `R² = ${reg.rSquared.toFixed(5)}`, `n = ${reg.n}`] },
@@ -4763,7 +4823,7 @@
               text: chartTitle,
               color: "#000000",
               font: { size: 15, weight: "bold", family: "Arial, Inter, sans-serif" },
-              padding: { bottom: 12 }
+              padding: { top: 4, bottom: 76 }
             },
             legend: { display: false },
             tooltip: {
@@ -5170,7 +5230,7 @@
         ctx.fillStyle = "#FFFFFF";
         ctx.fillRect(0, 0, W, H);
 
-        const padX = 82, padTop = 58, side = W - 2 * padX;
+        const padX = 96, padTop = 94, side = W - 2 * padX;
         const triH = side * Math.sqrt(3) / 2;
         const top = { x: W / 2, y: padTop };
         const bl = { x: padX, y: padTop + triH };
@@ -5237,19 +5297,19 @@
         ctx.textAlign = "center";
         ctx.fillText("Pseudo-Ternary Phase Diagram", W / 2, 24);
 
-        // Framed stat box top-right (matching calibration template)
-        const pLines = [`Area = ${pts.length >= 3 ? areaPct.toFixed(1) + "%" : "—"}`, `n = ${pts.length} vertices`];
+        // Centered framed stat strip below title (zero overlap with triangle or Smix label)
+        const pStatText = `Nanoemulsion Area = ${pts.length >= 3 ? areaPct.toFixed(1) + "%" : "—"}   |   n = ${pts.length} vertices`;
         ctx.font = "bold 12px Inter, Arial, sans-serif";
-        const pBoxW = 126, pBoxH = 44, pBx = W - pBoxW - 18, pBy = 42;
-        ctx.fillStyle = "rgba(255,255,255,0.96)";
+        const pBoxW = Math.min(W - 36, ctx.measureText(pStatText).width + 24);
+        const pBoxH = 26, pBx = (W - pBoxW) / 2, pBy = 34;
+        ctx.fillStyle = "#FFFFFF";
         ctx.strokeStyle = "#000000";
         ctx.lineWidth = 1.1;
         ctx.fillRect(pBx, pBy, pBoxW, pBoxH);
         ctx.strokeRect(pBx, pBy, pBoxW, pBoxH);
         ctx.fillStyle = "#000000";
-        ctx.textAlign = "left";
-        ctx.fillText(pLines[0], pBx + 10, pBy + 17);
-        ctx.fillText(pLines[1], pBx + 10, pBy + 34);
+        ctx.textAlign = "center";
+        ctx.fillText(pStatText, W / 2, pBy + 17);
 
         // Vertex labels
         ctx.fillStyle = "#000000";
@@ -5492,7 +5552,7 @@
               { label: "% Drug loading", data: res.map(r => r.dl), backgroundColor: "#04BDA4", borderColor: "#000000", borderWidth: 1.6, borderRadius: 2 }
             ]
           },
-          options: pubChartOptions("Entrapment Efficiency & Drug Loading", "Formulation Batch", "Percentage (%)", eeBox, {}, { beginAtZero: true, max: 118 }, "top-right"),
+          options: pubChartOptions("Entrapment Efficiency & Drug Loading", "Formulation Batch", "Percentage (%)", eeBox, {}, { beginAtZero: true, max: 105 }, "top-right"),
           plugins: pubSuitePlugins
         });
       }
