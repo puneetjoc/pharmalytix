@@ -2,9 +2,13 @@
 <html lang="en">
 <head>
   <script>
-  if (window.location.hash === "#home") {
-    window.location.replace("https://curveplot.pages.dev/#uv-calib");
+  function redirectHomeToCurvePlot() {
+    if (window.location.hash === "#home") {
+      window.location.replace("https://curveplot.pages.dev/#uv-calib");
+    }
   }
+  redirectHomeToCurvePlot();
+  window.addEventListener("hashchange", redirectHomeToCurvePlot);
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
