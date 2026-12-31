@@ -1923,6 +1923,197 @@
         padding-top: 0.1rem;
       }
     }
+
+    /* Freemium ₹9 Pro Badges & Cashfree Checkout Modal */
+    .tag-pro {
+      background: #101726;
+      color: #04BDA4;
+      border: 1px solid #101726;
+      font-weight: 700;
+    }
+    .tag-unlocked {
+      background: #E6FAF7;
+      color: #028473;
+      border: 1px solid #99F6E4;
+      font-weight: 700;
+    }
+    .pay-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 23, 38, 0.56);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 9999;
+    }
+    .pay-backdrop.open { display: flex; }
+    .pay-modal {
+      width: 100%;
+      max-width: 440px;
+      background: #FFFFFF;
+      border-radius: 18px;
+      border: 1px solid var(--slate-200);
+      box-shadow: 0 24px 60px rgba(16, 23, 38, 0.25);
+      overflow: hidden;
+      animation: payPop 0.16s ease-out;
+    }
+    @keyframes payPop {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .pay-modal-hdr {
+      background: #101726;
+      color: #FFFFFF;
+      padding: 1.15rem 1.3rem;
+      border-bottom: 3px solid #04BDA4;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .pay-modal-hdr h3 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin: 0 0 0.2rem;
+      color: #FFFFFF;
+    }
+    .pay-modal-hdr p {
+      font-size: 0.78rem;
+      color: #CBD5E1;
+      margin: 0;
+    }
+    .pay-close {
+      appearance: none;
+      background: rgba(255,255,255,0.12);
+      border: none;
+      color: #FFFFFF;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .pay-close:hover { background: rgba(255,255,255,0.22); }
+    .pay-modal-body {
+      padding: 1.2rem 1.3rem 1.3rem;
+    }
+    .pay-price-box {
+      background: #F4FBF9;
+      border: 1px solid #CCFBF1;
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .pay-price-amt {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #101726;
+      line-height: 1;
+    }
+    .pay-price-amt span {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--slate-500);
+      display: block;
+      margin-top: 0.2rem;
+    }
+    .pay-cf-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #028473;
+      background: #FFFFFF;
+      border: 1px solid #99F6E4;
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .pay-form-group {
+      margin-bottom: 0.72rem;
+    }
+    .pay-form-group label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--slate-600);
+      margin-bottom: 0.24rem;
+    }
+    .pay-form-group input {
+      width: 100%;
+      padding: 0.5rem 0.72rem;
+      border: 1px solid var(--slate-200);
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      color: var(--navy);
+      background: #F8FAFC;
+    }
+    .pay-form-group input:focus {
+      outline: none;
+      border-color: var(--royal);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(4, 189, 164, 0.14);
+    }
+    .pay-submit-btn {
+      width: 100%;
+      padding: 0.72rem 1rem;
+      border-radius: 10px;
+      border: none;
+      background: var(--royal);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 0.3rem;
+      transition: background-color 0.14s ease;
+    }
+    .pay-submit-btn:hover { background: var(--royal-hover); }
+    .pay-demo-btn {
+      width: 100%;
+      margin-top: 0.5rem;
+      padding: 0.55rem 0.9rem;
+      border-radius: 10px;
+      border: 1px dashed var(--slate-300);
+      background: #F8FAFC;
+      color: var(--navy);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pay-demo-btn:hover { border-color: var(--royal); color: var(--royal); }
+    .pay-promo-row {
+      margin-top: 0.85rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--slate-100);
+      display: flex;
+      gap: 0.45rem;
+    }
+    .pay-promo-row input {
+      flex: 1 1 auto;
+      padding: 0.42rem 0.65rem;
+      border: 1px solid var(--slate-200);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.8rem;
+    }
+    .pay-foot-note {
+      font-size: 0.72rem;
+      color: var(--slate-500);
+      text-align: center;
+      margin-top: 0.65rem;
+      line-height: 1.4;
+    }
+    @media (max-width: 640px) {
+      .pay-form-group input, .pay-promo-row input { font-size: 16px !important; }
+    }
   </style>
 </head>
 <body>
@@ -1973,7 +2164,7 @@
           <aside class="feed-card" aria-label="Available Pharmalytix Modules">
             <div class="feed-header">
               <span class="live-dot">Available on Pharmalytix</span>
-              <span style="font-size:0.74rem; color:#04BDA4; font-weight:700;">14 Live</span>
+              <span style="font-size:0.74rem; color:#04BDA4; font-weight:700;">4 Free · 10 Pro (₹9)</span>
             </div>
             <div class="feed-list">
               <button type="button" class="feed-item" data-jump="uv-calib">
@@ -2003,7 +2194,7 @@
                 <span class="status-tag tag-live">Live</span>
               </button>
 
-              <button type="button" class="feed-item" data-jump="suite-dissol">
+              <button type="button" class="feed-item" data-jump="suite-dissol" data-pro="1">
                 <span class="feed-icon fi-teal">🧫</span>
                 <span class="feed-meta">
                   <div class="feed-title">Dissolution % Release (from Absorbance)</div>
@@ -2012,7 +2203,7 @@
                 <span class="status-tag tag-live">Live</span>
               </button>
 
-              <button type="button" class="feed-item" data-jump="suite-kinetics">
+              <button type="button" class="feed-item" data-jump="suite-kinetics" data-pro="1">
                 <span class="feed-icon fi-blue">⏱️</span>
                 <span class="feed-meta">
                   <div class="feed-title">Korsmeyer–Peppas &amp; Release Kinetics</div>
@@ -2021,7 +2212,7 @@
                 <span class="status-tag tag-live">Live</span>
               </button>
 
-              <button type="button" class="feed-item" data-jump="suite-phase">
+              <button type="button" class="feed-item" data-jump="suite-phase" data-pro="1">
                 <span class="feed-icon fi-teal">🔺</span>
                 <span class="feed-meta">
                   <div class="feed-title">Pseudo-Ternary Phase Diagram</div>
@@ -2030,7 +2221,7 @@
                 <span class="status-tag tag-live">Live</span>
               </button>
 
-              <button type="button" class="feed-item" data-jump="suite-f1f2">
+              <button type="button" class="feed-item" data-jump="suite-f1f2" data-pro="1">
                 <span class="feed-icon fi-indigo">⚖️</span>
                 <span class="feed-meta">
                   <div class="feed-title">Dissolution Similarity (f₁ / f₂) Calculator</div>
@@ -2039,7 +2230,7 @@
                 <span class="status-tag tag-live">Live</span>
               </button>
 
-              <button type="button" class="feed-item" data-jump="suite-ich">
+              <button type="button" class="feed-item" data-jump="suite-ich" data-pro="1">
                 <span class="feed-icon fi-blue">✅</span>
                 <span class="feed-meta">
                   <div class="feed-title">ICH Q2(R2) Method Validation Suite</div>
@@ -2048,7 +2239,7 @@
                 <span class="status-tag tag-live">Live</span>
               </button>
 
-              <button type="button" class="feed-item" data-jump="suite-ee">
+              <button type="button" class="feed-item" data-jump="suite-ee" data-pro="1">
                 <span class="feed-icon fi-teal">💊</span>
                 <span class="feed-meta">
                   <div class="feed-title">Entrapment Efficiency (% EE) &amp; Drug Loading</div>
@@ -2057,7 +2248,7 @@
                 <span class="status-tag tag-live">Live</span>
               </button>
 
-              <button type="button" class="feed-item" data-jump="suite-stability">
+              <button type="button" class="feed-item" data-jump="suite-stability" data-pro="1">
                 <span class="feed-icon fi-indigo">🌡️</span>
                 <span class="feed-meta">
                   <div class="feed-title">Accelerated Stability &amp; Shelf-Life (t₉₀)</div>
@@ -2066,7 +2257,7 @@
                 <span class="status-tag tag-live">Live</span>
               </button>
 
-              <button type="button" class="feed-item" data-jump="suite-hlb">
+              <button type="button" class="feed-item" data-jump="suite-hlb" data-pro="1">
                 <span class="feed-icon fi-blue">💧</span>
                 <span class="feed-meta">
                   <div class="feed-title">HLB &amp; Surfactant Blend Calculator</div>
@@ -2075,7 +2266,7 @@
                 <span class="status-tag tag-live">Live</span>
               </button>
 
-              <button type="button" class="feed-item" data-jump="suite-ic50">
+              <button type="button" class="feed-item" data-jump="suite-ic50" data-pro="1">
                 <span class="feed-icon fi-teal">📉</span>
                 <span class="feed-meta">
                   <div class="feed-title">IC₅₀ / EC₅₀ Dose–Response Curve</div>
@@ -2084,7 +2275,7 @@
                 <span class="status-tag tag-live">Live</span>
               </button>
 
-              <button type="button" class="feed-item" data-jump="suite-pk">
+              <button type="button" class="feed-item" data-jump="suite-pk" data-pro="1">
                 <span class="feed-icon fi-indigo">🧬</span>
                 <span class="feed-meta">
                   <div class="feed-title">Pharmacokinetic (NCA) Calculator</div>
@@ -2110,7 +2301,7 @@
         <div class="tools-spotlight" id="coreToolsSection">
           <div class="tools-spotlight-hdr">
             <h2>Core Analytical Tools</h2>
-            <span>14 Live Client-Side Modules · Publication Plots &amp; Instant Exports</span>
+            <span>4 Free Forever · 10 Pro Modules (₹9 each via Cashfree)</span>
           </div>
           <div class="cat-filter-row" role="tablist" aria-label="Filter tools by category">
             <button type="button" class="cat-pill active" data-cat="all">All (14)</button>
@@ -2155,7 +2346,7 @@
               <span class="tool-spot-cta">Open Tool →</span>
             </button>
 
-            <button type="button" class="tool-spot-card accent-teal" data-cat="form" data-jump="suite-dissol">
+            <button type="button" class="tool-spot-card accent-teal" data-cat="form" data-jump="suite-dissol" data-pro="1">
               <div>
                 <div class="tool-spot-top">
                   <span class="tool-spot-icon fi-teal">🧫</span>
@@ -2167,7 +2358,7 @@
               <span class="tool-spot-cta">Open Tool →</span>
             </button>
 
-            <button type="button" class="tool-spot-card" data-cat="form" data-jump="suite-kinetics">
+            <button type="button" class="tool-spot-card" data-cat="form" data-jump="suite-kinetics" data-pro="1">
               <div>
                 <div class="tool-spot-top">
                   <span class="tool-spot-icon fi-blue">⏱️</span>
@@ -2179,7 +2370,7 @@
               <span class="tool-spot-cta">Open Tool →</span>
             </button>
 
-            <button type="button" class="tool-spot-card accent-teal" data-cat="form" data-jump="suite-phase">
+            <button type="button" class="tool-spot-card accent-teal" data-cat="form" data-jump="suite-phase" data-pro="1">
               <div>
                 <div class="tool-spot-top">
                   <span class="tool-spot-icon fi-teal">🔺</span>
@@ -2191,7 +2382,7 @@
               <span class="tool-spot-cta">Open Tool →</span>
             </button>
 
-            <button type="button" class="tool-spot-card accent-indigo" data-cat="form" data-jump="suite-f1f2">
+            <button type="button" class="tool-spot-card accent-indigo" data-cat="form" data-jump="suite-f1f2" data-pro="1">
               <div>
                 <div class="tool-spot-top">
                   <span class="tool-spot-icon fi-indigo">⚖️</span>
@@ -2203,7 +2394,7 @@
               <span class="tool-spot-cta">Open Tool →</span>
             </button>
 
-            <button type="button" class="tool-spot-card" data-cat="spec" data-jump="suite-ich">
+            <button type="button" class="tool-spot-card" data-cat="spec" data-jump="suite-ich" data-pro="1">
               <div>
                 <div class="tool-spot-top">
                   <span class="tool-spot-icon fi-blue">✅</span>
@@ -2215,7 +2406,7 @@
               <span class="tool-spot-cta">Open Tool →</span>
             </button>
 
-            <button type="button" class="tool-spot-card accent-teal" data-cat="form" data-jump="suite-ee">
+            <button type="button" class="tool-spot-card accent-teal" data-cat="form" data-jump="suite-ee" data-pro="1">
               <div>
                 <div class="tool-spot-top">
                   <span class="tool-spot-icon fi-teal">💊</span>
@@ -2227,7 +2418,7 @@
               <span class="tool-spot-cta">Open Tool →</span>
             </button>
 
-            <button type="button" class="tool-spot-card accent-indigo" data-cat="form" data-jump="suite-stability">
+            <button type="button" class="tool-spot-card accent-indigo" data-cat="form" data-jump="suite-stability" data-pro="1">
               <div>
                 <div class="tool-spot-top">
                   <span class="tool-spot-icon fi-indigo">🌡️</span>
@@ -2239,7 +2430,7 @@
               <span class="tool-spot-cta">Open Tool →</span>
             </button>
 
-            <button type="button" class="tool-spot-card" data-cat="form" data-jump="suite-hlb">
+            <button type="button" class="tool-spot-card" data-cat="form" data-jump="suite-hlb" data-pro="1">
               <div>
                 <div class="tool-spot-top">
                   <span class="tool-spot-icon fi-blue">💧</span>
@@ -2251,7 +2442,7 @@
               <span class="tool-spot-cta">Open Tool →</span>
             </button>
 
-            <button type="button" class="tool-spot-card accent-teal" data-cat="pk" data-jump="suite-ic50">
+            <button type="button" class="tool-spot-card accent-teal" data-cat="pk" data-jump="suite-ic50" data-pro="1">
               <div>
                 <div class="tool-spot-top">
                   <span class="tool-spot-icon fi-teal">📉</span>
@@ -2263,7 +2454,7 @@
               <span class="tool-spot-cta">Open Tool →</span>
             </button>
 
-            <button type="button" class="tool-spot-card accent-indigo" data-cat="pk" data-jump="suite-pk">
+            <button type="button" class="tool-spot-card accent-indigo" data-cat="pk" data-jump="suite-pk" data-pro="1">
               <div>
                 <div class="tool-spot-top">
                   <span class="tool-spot-icon fi-indigo">🧬</span>
@@ -3146,6 +3337,46 @@
     </div>
   </footer>
 
+  <!-- CASHFREE ₹9 FREEMIUM CHECKOUT MODAL -->
+  <div class="pay-backdrop" id="payModal" role="dialog" aria-modal="true" aria-labelledby="payModalTitle">
+    <div class="pay-modal">
+      <div class="pay-modal-hdr">
+        <div>
+          <h3 id="payModalTitle">Unlock Pro Tool</h3>
+          <p id="payModalSub">Instant lifetime access on this device via Cashfree PG</p>
+        </div>
+        <button type="button" class="pay-close" id="btnPayClose" aria-label="Close">×</button>
+      </div>
+      <div class="pay-modal-body">
+        <div class="pay-price-box">
+          <div class="pay-price-amt">₹9<span>One-time unlock · No subscription</span></div>
+          <span class="pay-cf-badge">⚡ Cashfree · UPI / Card</span>
+        </div>
+        <form id="payForm">
+          <div class="pay-form-group">
+            <label for="payCustName">Full Name</label>
+            <input id="payCustName" type="text" required placeholder="e.g., Puneet Joshi" />
+          </div>
+          <div class="pay-form-group">
+            <label for="payCustEmail">Email Address (for receipt)</label>
+            <input id="payCustEmail" type="email" required placeholder="researcher@email.com" />
+          </div>
+          <div class="pay-form-group">
+            <label for="payCustPhone">Mobile Number (10-digit for UPI)</label>
+            <input id="payCustPhone" type="tel" required pattern="[0-9]{10}" placeholder="9876543210" />
+          </div>
+          <button type="submit" class="pay-submit-btn" id="btnPayCashfree">Pay ₹9 via Cashfree →</button>
+        </form>
+        <button type="button" class="pay-demo-btn" id="btnPayPreviewUnlock">Test ₹9 Unlock (Sandbox Preview)</button>
+        <div class="pay-promo-row">
+          <input id="payPromoInput" type="text" placeholder="Have an academic access code?" />
+          <button type="button" class="btn btn-outline btn-sm" id="btnApplyPromo">Apply</button>
+        </div>
+        <p class="pay-foot-note">Secured by Cashfree Payments (UPI, GPay, PhonePe, Paytm, RuPay). Configure <code>/api/cashfree-order</code> on Cloudflare Pages to accept live ₹9 payments.</p>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toastEl"></div>
 
   <script>
@@ -3254,7 +3485,12 @@
         } else if (target === "cite-scroll") {
           document.getElementById("citationFooter").scrollIntoView({ behavior: "smooth" });
         } else if (target.startsWith("suite-")) {
-          openSuiteModule(target.replace("suite-", ""));
+          const modKey = target.replace("suite-", "");
+          if (isProLocked(target)) {
+            openPayModal(target, modKey);
+          } else {
+            openSuiteModule(modKey);
+          }
         }
       }
 
@@ -4205,7 +4441,12 @@
         document.getElementById("analyteName").value = "Paracetamol";
         document.getElementById("concUnit").value = "µg/mL";
         document.getElementById("wavelengthNm").value = "272.0";
-        // ---- RESEARCHER FEEDBACK FORM ----
+        buildCalibGrid(SAMPLE_CALIB);
+        recomputeAll();
+        showToast("Loaded sample Paracetamol standards.");
+      });
+
+// ---- RESEARCHER FEEDBACK FORM ----
       let fbRating = 5;
       document.querySelectorAll(".fb-star").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -4253,10 +4494,184 @@
         showToast("Thank you for your feedback!");
       });
 
-      buildCalibGrid(SAMPLE_CALIB);
-        recomputeAll();
-        showToast("Loaded sample Paracetamol standards.");
+      // ---- FREEMIUM + CASHFREE ₹9 CHECKOUT ENGINE ----
+      const PRO_TOOL_PRICE_INR = 9;
+      const CASHFREE_MODE = "production"; // Switch to "sandbox" while testing Cashfree sandbox keys
+      const CASHFREE_ORDER_ENDPOINT = "/api/cashfree-order";
+      const CASHFREE_VERIFY_ENDPOINT = "/api/cashfree-verify";
+      const STORAGE_UNLOCK_KEY = "pharmalytix_unlocked_v1";
+      const ACADEMIC_CODES = ["PHARMA2026", "KUDOPS", "PHARMALYTIXPRO"];
+
+      let pendingPayTarget = null;
+      let pendingPayModKey = null;
+
+      function getUnlockedSet() {
+        try {
+          const raw = localStorage.getItem(STORAGE_UNLOCK_KEY);
+          return new Set(raw ? JSON.parse(raw) : []);
+        } catch (e) {
+          return new Set();
+        }
+      }
+      function saveUnlockedSet(setObj) {
+        try {
+          localStorage.setItem(STORAGE_UNLOCK_KEY, JSON.stringify(Array.from(setObj)));
+        } catch (e) {}
+      }
+      function isProLocked(jumpTarget) {
+        const el = document.querySelector(`[data-jump="${jumpTarget}"][data-pro="1"]`);
+        if (!el) return false;
+        const unlocked = getUnlockedSet();
+        return !(unlocked.has("ALL") || unlocked.has(jumpTarget));
+      }
+      function refreshFreemiumBadges() {
+        const unlocked = getUnlockedSet();
+        document.querySelectorAll('[data-pro="1"]').forEach((el) => {
+          const j = el.dataset.jump;
+          const tag = el.querySelector(".status-tag");
+          const cta = el.querySelector(".tool-spot-cta");
+          const isOpen = unlocked.has("ALL") || unlocked.has(j);
+          if (tag) {
+            tag.classList.remove("tag-live", "tag-pro", "tag-unlocked");
+            if (isOpen) {
+              tag.classList.add("tag-unlocked");
+              tag.textContent = "Unlocked";
+            } else {
+              tag.classList.add("tag-pro");
+              tag.textContent = "₹9 · Pro";
+            }
+          }
+          if (cta) {
+            cta.textContent = isOpen ? "Open Tool →" : "Unlock for ₹9 →";
+          }
+        });
+      }
+
+      function openPayModal(jumpTarget, modKey) {
+        pendingPayTarget = jumpTarget;
+        pendingPayModKey = modKey;
+        const meta = SUITE_META[modKey] || { title: "Pharmalytix Pro Module", sub: "" };
+        document.getElementById("payModalTitle").textContent = "Unlock " + meta.title;
+        document.getElementById("payModalSub").textContent = "Pay ₹9 once via Cashfree UPI / Card to unlock this tool.";
+        document.getElementById("payModal").classList.add("open");
+      }
+      function closePayModal() {
+        document.getElementById("payModal").classList.remove("open");
+      }
+      function unlockToolAndOpen(jumpTarget, modKey, msg) {
+        const setObj = getUnlockedSet();
+        setObj.add(jumpTarget);
+        saveUnlockedSet(setObj);
+        refreshFreemiumBadges();
+        closePayModal();
+        showToast(msg || "Tool unlocked! Welcome to Pharmalytix Pro.");
+        if (modKey) openSuiteModule(modKey);
+      }
+
+      function loadCashfreeSdk() {
+        return new Promise((resolve, reject) => {
+          if (window.Cashfree) return resolve(window.Cashfree);
+          const s = document.createElement("script");
+          s.src = "https://sdk.cashfree.com/js/v3/cashfree.js";
+          s.onload = () => resolve(window.Cashfree);
+          s.onerror = () => reject(new Error("Cashfree SDK failed to load"));
+          document.head.appendChild(s);
+        });
+      }
+
+      document.getElementById("btnPayClose").addEventListener("click", closePayModal);
+      document.getElementById("payModal").addEventListener("click", (e) => {
+        if (e.target.id === "payModal") closePayModal();
       });
+
+      document.getElementById("payForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!pendingPayTarget) return;
+        const name = document.getElementById("payCustName").value.trim();
+        const email = document.getElementById("payCustEmail").value.trim();
+        const phone = document.getElementById("payCustPhone").value.trim();
+        const btn = document.getElementById("btnPayCashfree");
+        btn.disabled = true;
+        btn.textContent = "Connecting to Cashfree...";
+
+        try {
+          const resp = await fetch(CASHFREE_ORDER_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              toolId: pendingPayTarget,
+              amount: PRO_TOOL_PRICE_INR,
+              currency: "INR",
+              customerName: name,
+              customerEmail: email,
+              customerPhone: phone
+            })
+          });
+          if (!resp.ok) throw new Error("Backend endpoint not configured yet");
+          const data = await resp.json();
+          if (!data.payment_session_id) throw new Error("Missing payment_session_id");
+          const CashfreeFactory = await loadCashfreeSdk();
+          const cashfree = CashfreeFactory({ mode: data.mode || CASHFREE_MODE });
+          const result = await cashfree.checkout({
+            paymentSessionId: data.payment_session_id,
+            redirectTarget: "_modal"
+          });
+          if (result && result.error) {
+            showToast(result.error.message || "Payment was cancelled or failed.");
+          } else {
+            // Verify order server-side before unlocking
+            const vResp = await fetch(`${CASHFREE_VERIFY_ENDPOINT}?order_id=${encodeURIComponent(data.order_id)}`);
+            const vData = vResp.ok ? await vResp.json() : { paid: false };
+            if (vData.paid) {
+              unlockToolAndOpen(pendingPayTarget, pendingPayModKey, "₹9 Cashfree payment verified! Tool unlocked.");
+            } else {
+              showToast("Payment pending verification. Please check your UPI app.");
+            }
+          }
+        } catch (err) {
+          showToast("Live Cashfree backend (/api/cashfree-order) not deployed yet — use Test ₹9 Unlock below to preview.");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Pay ₹9 via Cashfree →";
+        }
+      });
+
+      // Hide Sandbox Preview bypass button on live production domains (keep visible locally or with ?preview=1)
+      const isLocalOrPreviewHost = (
+        !window.location.hostname ||
+        window.location.hostname === "localhost" ||
+        window.location.hostname === "127.0.0.1" ||
+        window.location.protocol === "file:" ||
+        window.location.protocol === "about:" ||
+        window.location.protocol === "blob:" ||
+        new URLSearchParams(window.location.search).get("preview") === "1"
+      );
+      const previewUnlockBtn = document.getElementById("btnPayPreviewUnlock");
+      if (!isLocalOrPreviewHost && previewUnlockBtn) {
+        previewUnlockBtn.style.display = "none";
+      }
+      previewUnlockBtn.addEventListener("click", () => {
+        if (!pendingPayTarget) return;
+        unlockToolAndOpen(pendingPayTarget, pendingPayModKey, "Preview ₹9 unlock applied! Tool is now open.");
+      });
+
+      document.getElementById("btnApplyPromo").addEventListener("click", () => {
+        const code = (document.getElementById("payPromoInput").value || "").trim().toUpperCase();
+        if (ACADEMIC_CODES.includes(code)) {
+          const setObj = getUnlockedSet();
+          setObj.add("ALL");
+          saveUnlockedSet(setObj);
+          refreshFreemiumBadges();
+          closePayModal();
+          document.getElementById("payPromoInput").value = "";
+          showToast("Academic access code accepted — all 14 tools unlocked!");
+          if (pendingPayModKey) openSuiteModule(pendingPayModKey);
+        } else {
+          showToast("Invalid access code.");
+        }
+      });
+
+      refreshFreemiumBadges();
       document.getElementById("btnAddCalibRow").addEventListener("click", () => appendSheetRow(document.getElementById("calibTbody"), ["number", "number"], ["", ""], ["", ""], recomputeAll));
 
       document.getElementById("predTargetConc").addEventListener("input", (e) => { e.target.dataset.userEdited = "1"; updatePredictorOutput(); });
